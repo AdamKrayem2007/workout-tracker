@@ -63,7 +63,7 @@ header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:
   padding:calc(10px + var(--st)) 14px 10px;display:flex;align-items:center;gap:10px}
 .brand{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
 .mark{width:18px;height:18px;flex:none;color:var(--accent)}
-.brand-logo{width:38px;height:38px;object-fit:contain;flex:none;border-radius:10px;background:#0c0c0e}
+.brand-logo{width:42px;height:42px;object-fit:contain;flex:none;border-radius:10px;background:transparent}
 .brand-copy{display:flex;flex-direction:column;line-height:1.05;gap:3px;letter-spacing:.04em}
 .brand-copy strong{font-size:14px;font-weight:900;color:var(--ink)}
 .brand-copy small{font-size:8px;font-weight:700;letter-spacing:.19em;color:var(--accent)}
@@ -220,7 +220,7 @@ body.ob header,body.ob nav{display:none}
 <body>
 
 <header>
-  <div class="brand"><img class="brand-logo" src="icons/iron-pulse-logo.webp" alt="IRON PULSE"><span class="brand-copy"><strong>PULSEFIT</strong><small>BY IRON PULSE</small></span></div>
+  <div class="brand"><img class="brand-logo" src="data:image/webp;base64,UklGRj4EAABXRUJQVlA4IDIEAABwIgCdASrAAMAAPwF6uFOrJ6YkJva5kWAgCWdu4Dr9e9AA3yhaRzESAnvJyKVyTQiuODwCbOM4az3+hpb+Ys4GiYQB4vT53FAwyYCIMnCGAm/7r87gw5IdySneu5RHmLFbxKyXh8nrQIc+10tC7xoOUavgbhUufignVimn6dfIUXxdTPJ6NdiXqF6JpSTxkNFDqC+T3H2dXxDIVtQPo7vcuUuU6IjByf6Vv2n/iIsEkzPzlBKlaQdemvdQkL6idi7IZATf5PfuHxMBgtnIUQzgoSensvfq9DimJoyi1Wnx7KuIAxDDSwkpiN0BquwFdg0BU8sNRaXvkz6p9JWx1XXHYNXpusvlA69glWRN8U9gvvKS7N/Dmb4EA81gAAD+8COjsXgzGFdXUvqlXbMuULow/Aa0r4sFAIEQEAMFm93y3sOoHiIkbSkMGOqRNR6POCrdpwkSUmfZrTvhNDR+zD7LumOtVTwke/KNT0ZVgz0KdJ88384fe8YC63sJ4U2cCtIVoNeDjzkw3AcYeSNk4SqVaAuxLu9V5YLKTXEtdM5Wh58ast3aVsMqdECQFaeis67fb7u5Ddw2nUNUL4pk54wb/Gatm8SR4MIw2rAjD5CuVa3AnfdRQTNElzCG1sYOmkyAc7UBQLuiMe+FKPRCO9m5LXVOA5qsaug/fXX78P9HXfEQavGV0g59BpfdeSuOurYr396Br3/V7sNM5LKSw9KeVvQdGBdmTnqicMAQhIBMvLfmxLGMGbpuLY9YujcZyXYzab8mRvvFpX4TV532NsMpb2Rzakuuve8UoiqDfjrAg0aL+b4VPQzBR9XkgxcL0XHNiD3F18PEkaswZ0F0rfb5yO5KlbADqk1NbZ4GSCablQ2EJr/w+cNBGRd8yPCMkZ/2RvfYsomgrc3c3HPZM1NbdtzZcSuQ9Hg3cXuuaYgyMcCIR2LsvimfLjhwYeTon+vmpgcHNNSvXPqFyioGEx5YcUJsapID8soWundmscVhLmhvi3xPnnTuvE4Xy0Lve1/y/VJrz3V+FLZeh6n+5RwX158b7x7qn3o7LB5jQGXyymxlUT1+AqLAvjecg8sGM+xrcMGHIyIjnogC+U9z414BBmcp/KNhMQmwxh9xPDWJue8WhAeqqOyDfWtmSYVLHqAH9tNbIo0CcIUknkEpLdpHOobpzT5gz7fTvvYUGaBznp0vEFM99ulE+NDvmCku07dJhcil+j82wjVP73l+aVFhaujmHookYhDb69jaKf2Gq5Bl/vZvSraw4z1I2YvQNwuDsFHn/ZV95MhQLNpSESTHyqGH8TgUFDhKSEhl014xPDYaYkKVc2dhHicmGCDrSUanISH0lJnPLqO+08C9QT6wlq6/jKE5mXD6CJS8lmJHaDU0Nr5mD7gHS14yKZLWMXHdbEKVHknoziwOgReT6AvcgAA=" alt="IRON PULSE"><span class="brand-copy"><strong>PULSEFIT</strong><small>BY IRON PULSE</small></span></div>
   <div class="spacer"></div>
   <span class="chip" id="sync">محلي</span>
   <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الليلي">
@@ -355,7 +355,17 @@ body.ob header,body.ob nav{display:none}
   <section class="tab" id="tab-nutrition">
     <div class="card">
       <div class="ttl"><h2>البرنامج الغذائي</h2><span class="badge">PULSEFIT</span></div>
-      <div class="grid2" style="margin:10px 0"><div><label class="fl" for="nutritionTarget">احتياج السعرات اليومي (kcal)</label><input type="number" min="0" step="1" id="nutritionTarget" inputmode="numeric" placeholder="مثال: 2500"></div></div>
+      <div class="card" style="padding:12px;margin:10px 0 12px;background:var(--panel-2, var(--card))">
+        <div class="ttl"><h3>احتياجك اليومي</h3><span class="badge">الأهداف الغذائية</span></div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label class="fl" for="nutritionTarget">السعرات (kcal)</label><input type="number" min="0" step="1" id="nutritionTarget" inputmode="numeric" placeholder="مثال: 2500"></div>
+          <div><label class="fl" for="nutritionProteinTarget">البروتين (g)</label><input type="number" min="0" step="1" id="nutritionProteinTarget" inputmode="numeric" placeholder="مثال: 150"></div>
+          <div><label class="fl" for="nutritionCarbsTarget">الكربوهيدرات (g)</label><input type="number" min="0" step="1" id="nutritionCarbsTarget" inputmode="numeric" placeholder="مثال: 300"></div>
+          <div><label class="fl" for="nutritionFatTarget">الدهون (g)</label><input type="number" min="0" step="1" id="nutritionFatTarget" inputmode="numeric" placeholder="مثال: 70"></div>
+          <div><label class="fl" for="nutritionFiberTarget">الألياف (g)</label><input type="number" min="0" step="1" id="nutritionFiberTarget" inputmode="numeric" placeholder="مثال: 30"></div>
+        </div>
+        <div class="hint" style="margin-top:7px">أدخل أهدافك اليومية، وسيُخصم منها ما تتناوله فعليًا عند تحديد الوجبة بأنها تم تناولها.</div>
+      </div>
       <div id="nutritionRemaining" class="card" style="padding:12px;margin:0 0 12px;background:var(--panel-2, var(--card))"></div>
       <div class="card" style="padding:12px;margin:0 0 12px">
         <div class="ttl"><h3>متتبع شرب الماء</h3><span class="badge">يومي</span></div>
@@ -409,7 +419,7 @@ body.ob header,body.ob nav{display:none}
         <div class="hint">النتيجة تقديرية وتتأثر بدقة أخذ القياسات؛ استخدم نفس المواضع والظروف عند المقارنة.</div>
         <div style="margin-top:14px">
           <div class="ttl"><h3>دليل مواضع القياس</h3></div>
-          <img id="measurementGuide" src="" alt="رسم توضيحي لمواضع قياس الرقبة والخصر والأرداف والطول" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);margin-top:8px">
+          <a class="btn sm block" href="https://drive.google.com/file/d/1YZs3vCZFtMlRq27tWUECYE-XUK5aZRIM/view?usp=drivesdk" target="_blank" rel="noopener">عرض صورة توضيح مواضع القياس</a>
           <div class="hint" style="margin-top:6px">استخدم شريط القياس أفقيًا وبشكل مريح دون ضغط على الجلد.</div>
         </div>
       </div>
@@ -705,7 +715,7 @@ const TPL = {
 };
 
 const DAY_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const MFIELDS = [["chest","الصدر"],["shoulders","الكتفين"],["waist","الخصر"],["hips","الأرداف"],["neck","الرقبة"],["armR","العضد — يمين"],["armL","العضد — يسار"],["forearmR","الساعد — يمين"],["forearmL","الساعد — يسار"],["wristR","الرسغ — يمين"],["wristL","الرسغ — يسار"],["thighR","الفخذ — يمين"],["thighL","الفخذ — يسار"],["calfR","السمانة — يمين"],["calfL","السمانة — يسار"]];
+const MFIELDS = [["chest","الصدر"],["shoulders","الكتفين"],["waist","الخصر"],["hips","الأرداف"],["neck","الرقبة"],["armR","العضد — يمين"],["armL","العضد — يسار"],["forearmR","الساعد — يمين"],["forearmL","الساعد — يسار"],["thighR","الفخذ — يمين"],["thighL","الفخذ — يسار"],["calfR","السمانة — يمين"],["calfL","السمانة — يسار"]];
 const LEGACY_MFIELDS = [["arm","العضد (قياس سابق)"],["thigh","الفخذ (قياس سابق)"],["calf","السمانة (قياس سابق)"]];
 const RESTS = [60,90,120,150,180,240];
 
@@ -749,7 +759,7 @@ function loadLS(){
 function saveLS(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
 function defaultNutritionPlan(){
   const names=["الفطور","وجبة خفيفة 1","الغداء","وجبة خفيفة 2","بعد التمرين","العشاء"];
-  return {meals:names.map((type,i)=>({id:"meal_"+(i+1),type,foods:"",calories:0,protein:0,carbs:0,fat:0,notes:""})),notes:"",_isDefault:true,updatedAt:now()};
+  return {meals:names.map((type,i)=>({id:"meal_"+(i+1),type,foods:"",calories:0,protein:0,carbs:0,fat:0,fiber:0,notes:""})),notes:"",_isDefault:true,updatedAt:now()};
 }
 function ensureNutritionPlan(){
   if(!S.nutritionPlan || !Array.isArray(S.nutritionPlan.meals)) S.nutritionPlan=defaultNutritionPlan();
@@ -1225,13 +1235,21 @@ function renderInstall(){
 const MEAL_TYPES=["الفطور","وجبة خفيفة","الغداء","قبل التمرين","بعد التمرين","العشاء","وجبة أخرى"];
 function nutritionTotals(){
   const meals=(S.nutritionPlan&&S.nutritionPlan.meals)||[];
-  return meals.reduce((a,m)=>{["calories","protein","carbs","fat"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0});
+  return meals.reduce((a,m)=>{["calories","protein","carbs","fat","fiber"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0,fiber:0});
 }
 function mealsEatenTotals(){
   const meals=(S.nutritionPlan&&S.nutritionPlan.meals)||[];
-  return meals.filter(m=>m.eaten).reduce((a,m)=>{["calories","protein","carbs","fat"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0});
+  return meals.filter(m=>m.eaten).reduce((a,m)=>{["calories","protein","carbs","fat","fiber"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0,fiber:0});
 }
-function saveNutritionTarget(){ensureNutritionPlan();S.nutritionPlan.targetCalories=Math.max(0,num(document.getElementById("nutritionTarget").value)||0);S.nutritionPlan.updatedAt=now();saveLS();queue("meta/program");renderNutrition();}
+function saveNutritionTarget(){
+  ensureNutritionPlan();const p=S.nutritionPlan;
+  p.targetCalories=Math.max(0,num(document.getElementById("nutritionTarget").value)||0);
+  p.targetProtein=Math.max(0,num(document.getElementById("nutritionProteinTarget").value)||0);
+  p.targetCarbs=Math.max(0,num(document.getElementById("nutritionCarbsTarget").value)||0);
+  p.targetFat=Math.max(0,num(document.getElementById("nutritionFatTarget").value)||0);
+  p.targetFiber=Math.max(0,num(document.getElementById("nutritionFiberTarget").value)||0);
+  p.updatedAt=now();saveLS();queue("meta/program");renderNutrition();
+}
 function waterDay(){
   S.waterLog=S.waterLog||{};
   const d=today();
@@ -1269,14 +1287,25 @@ function calcNavyBodyFat(){
   if(!isFinite(pct)||pct<0||pct>75){out.textContent="تعذر حساب نتيجة منطقية؛ راجع الوحدات والقياسات.";out.dataset.value="";return;}
   out.dataset.value=String(round(pct,1));out.textContent=`نسبة الدهون التقديرية: ${round(pct,1)}%`;
 }
+function renderNutritionTargets(){
+  const p=S.nutritionPlan, eaten=mealsEatenTotals();
+  const fields=[["nutritionTarget","targetCalories"],["nutritionProteinTarget","targetProtein"],["nutritionCarbsTarget","targetCarbs"],["nutritionFatTarget","targetFat"],["nutritionFiberTarget","targetFiber"]];
+  fields.forEach(([id,key])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=p[key]||"";});
+  const targets=[["السعرات","calories",p.targetCalories,"kcal"],["البروتين","protein",p.targetProtein,"g"],["الكربوهيدرات","carbs",p.targetCarbs,"g"],["الدهون","fat",p.targetFat,"g"],["الألياف","fiber",p.targetFiber,"g"]];
+  const active=targets.filter(x=>Math.max(0,num(x[2])||0)>0),host=document.getElementById("nutritionRemaining");
+  if(!active.length){host.innerHTML='<div class="hint">أدخل احتياجك اليومي من السعرات والبروتين والكربوهيدرات والدهون والألياف لعرض المتبقي تلقائيًا.</div>';return;}
+  host.innerHTML='<div class="ttl"><h3>المتبقي من احتياجك اليومي</h3><span class="hint">من الوجبات المتناولة فقط</span></div><div class="tiles" style="margin-top:8px">' + active.map(([label,key,target,unit])=>{
+    const goal=Math.max(0,num(target)||0),done=Math.max(0,num(eaten[key])||0),left=Math.max(0,goal-done),pct=Math.min(100,done/goal*100),fmt=n=>Number(n.toFixed(1));
+    return '<div class="tile"><div class="lb">'+label+' — المتبقي</div><div class="v">'+fmt(left)+'</div><div class="d">'+fmt(done)+' / '+fmt(goal)+' '+unit+'</div><div class="progress" style="margin-top:7px"><span style="width:'+pct+'%"></span></div></div>';
+  }).join("") + '</div>';
+}
 function renderNutrition(){
   ensureNutritionPlan();
   const p=S.nutritionPlan, totals=nutritionTotals();
-  const labels=[["calories","السعرات","kcal"],["protein","البروتين","g"],["carbs","الكربوهيدرات","g"],["fat","الدهون","g"]];
-  const eatenTotals=mealsEatenTotals(), target=Math.max(0,num(p.targetCalories)||0), remaining=target?Math.max(0,target-eatenTotals.calories):null;
+  const labels=[["calories","السعرات","kcal"],["protein","البروتين","g"],["carbs","الكربوهيدرات","g"],["fat","الدهون","g"],["fiber","الألياف","g"]];
+  const eatenTotals=mealsEatenTotals();
   document.getElementById("nutritionTotals").innerHTML=labels.map(([k,l,u])=>`<div class="tile"><div class="lb">${l} — المتناول</div><div class="v">${Math.round(eatenTotals[k])}</div><div class="d">${u}</div></div>`).join("");
-  document.getElementById("nutritionTarget").value=p.targetCalories||"";
-  document.getElementById("nutritionRemaining").innerHTML=target?`<div class="ttl"><h3>السعرات المتبقية</h3><strong>${Math.round(remaining)} / ${Math.round(target)} kcal</strong></div><div class="progress" style="margin-top:8px"><span style="width:${Math.min(100,eatenTotals.calories/target*100)}%"></span></div><div class="hint" style="margin-top:6px">${eatenTotals.calories>target?`تجاوزت الهدف بـ ${Math.round(eatenTotals.calories-target)} kcal`:"يُخصم الاستهلاك فقط عند تحديد الوجبة بأنها تم تناولها."}</div>`:`<div class="hint">أدخل احتياجك اليومي من السعرات لعرض المتبقي تلقائيًا.</div>`;
+  renderNutritionTargets();
   const host=document.getElementById("mealHost");
   host.innerHTML=p.meals.map((m,i)=>`
     <div class="card meal-card" data-meal="${esc(m.id)}">
@@ -1291,6 +1320,7 @@ function renderNutrition(){
         <div><label class="fl">البروتين (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-meal-field="protein" value="${esc(m.protein??0)}"></div>
         <div><label class="fl">الكربوهيدرات (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-meal-field="carbs" value="${esc(m.carbs??0)}"></div>
         <div><label class="fl">الدهون (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-meal-field="fat" value="${esc(m.fat??0)}"></div>
+        <div><label class="fl">الألياف (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-meal-field="fiber" value="${esc(m.fiber??0)}"></div>
       </div>
       <label class="fl" style="margin-top:9px">ملاحظات الوجبة</label>
       <textarea rows="2" data-meal-field="notes" placeholder="مثال: يمكن استبدال الدجاج بالتونة، أو تناولها قبل التمرين بساعتين.">${esc(m.notes||"")}</textarea>
@@ -1302,12 +1332,11 @@ function renderNutrition(){
       if(!meal) return;
       const k=el.dataset.mealField, value=el.type==="number" ? Math.max(0,num(el.value)||0) : el.value;
       meal[k]=value; p._isDefault=false; p.updatedAt=now(); saveLS(); queue("meta/program");
-      if(k==="calories" || k==="protein" || k==="carbs" || k==="fat") {
+      if(k==="calories" || k==="protein" || k==="carbs" || k==="fat" || k==="fiber") {
         const badge=card.querySelector(".badge"); if(badge) badge.textContent=Math.round(num(meal.calories)||0)+" kcal";
         const t=mealsEatenTotals();
         document.getElementById("nutritionTotals").innerHTML=labels.map(([key,l,u])=>`<div class="tile"><div class="lb">${l} — المتناول</div><div class="v">${Math.round(t[key])}</div><div class="d">${u}</div></div>`).join("");
-        const target=Math.max(0,num(p.targetCalories)||0),rem=document.getElementById("nutritionRemaining");
-        if(rem)rem.innerHTML=target?`<div class="ttl"><h3>السعرات المتبقية</h3><strong>${Math.round(Math.max(0,target-t.calories))} / ${Math.round(target)} kcal</strong></div><div class="progress" style="margin-top:8px"><span style="width:${Math.min(100,t.calories/target*100)}%"></span></div>`:`<div class="hint">أدخل احتياجك اليومي من السعرات لعرض المتبقي تلقائيًا.</div>`;
+        renderNutritionTargets();
       }
     };
     el.addEventListener(el.tagName==="SELECT"||el.type==="number"?"change":"change",save);
@@ -1321,7 +1350,7 @@ function renderNutrition(){
 function addNutritionMeal(){
   ensureNutritionPlan();
   const p=S.nutritionPlan;
-  p.meals.push({id:"meal_"+uid(),type:"وجبة أخرى",foods:"",calories:0,protein:0,carbs:0,fat:0,notes:""});
+  p.meals.push({id:"meal_"+uid(),type:"وجبة أخرى",foods:"",calories:0,protein:0,carbs:0,fat:0,fiber:0,notes:""});
   p._isDefault=false; p.updatedAt=now(); saveLS(); queue("meta/program"); renderNutrition();
   const cards=document.querySelectorAll("#mealHost .meal-card"); if(cards.length) cards[cards.length-1].scrollIntoView({behavior:"smooth",block:"center"});
 }
@@ -1843,7 +1872,7 @@ document.getElementById("saveBtn").addEventListener("click", saveSession);
 document.getElementById("mSave").addEventListener("click", saveMeasure);
 document.getElementById("addMealBtn").addEventListener("click", addNutritionMeal);
 document.getElementById("nutritionNotes").addEventListener("change", saveNutritionNotes);
-document.getElementById("nutritionTarget").addEventListener("change", saveNutritionTarget);
+["nutritionTarget","nutritionProteinTarget","nutritionCarbsTarget","nutritionFatTarget","nutritionFiberTarget"].forEach(id=>document.getElementById(id).addEventListener("change",saveNutritionTarget));
 document.getElementById("waterTarget").addEventListener("change", e=>{const v=Math.round(num(e.target.value)||0);if(v<1||v>10000){toast("اجعل الهدف بين 1 و10000 مل");renderWater();return;}waterDay().targetMl=v;saveWater();});
 document.getElementById("waterCustomAdd").addEventListener("click",()=>{const el=document.getElementById("waterCustom"),v=num(el.value);if(v==null){toast("أدخل كمية الماء أولًا");return;}addWater(v);el.value="";});
 document.getElementById("waterEntries").addEventListener("click",e=>{const b=e.target.closest("[data-water-del]");if(!b)return;const d=waterDay();d.entries=d.entries.filter(x=>x.id!==b.dataset.waterDel);saveWater();toast("تم حذف التسجيل");});
