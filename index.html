@@ -688,7 +688,7 @@ function loadLS(){
 function saveLS(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
 function defaultNutritionPlan(){
   const names=["الفطور","وجبة خفيفة 1","الغداء","وجبة خفيفة 2","بعد التمرين","العشاء"];
-  return {meals:names.map((type,i)=>({id:"meal_"+(i+1),type,foods:"",calories:0,protein:0,carbs:0,fat:0,notes:""})),notes:"",updatedAt:now()};
+  return {meals:names.map((type,i)=>({id:"meal_"+(i+1),type,foods:"",calories:0,protein:0,carbs:0,fat:0,notes:""})),notes:"",_isDefault:true,updatedAt:now()};
 }
 function ensureNutritionPlan(){
   if(!S.nutritionPlan || !Array.isArray(S.nutritionPlan.meals)) S.nutritionPlan=defaultNutritionPlan();
@@ -735,13 +735,13 @@ async function initDB(){
     const sv = snapRows(s?[s]:[])[0];
     if(sv && sv.settings && !S.settings.start){ S.settings = Object.assign(S.settings, sv.settings); ch=true; }
     const pv = snapRows(pr?[pr]:[])[0];
-    if(pv){ if(pv.program && !S.program){ S.program = pv.program; S.customEx = pv.customEx||{}; ch=true; } if(pv.nutritionPlan && !S.nutritionPlan){ S.nutritionPlan=pv.nutritionPlan; ch=true; } if(pv.profile && !S.profile.name){ S.profile=Object.assign(S.profile||{},pv.profile); ch=true; } }
+    if(pv){ if(pv.program && !S.program){ S.program = pv.program; S.customEx = pv.customEx||{}; ch=true; } if(pv.nutritionPlan && (!S.nutritionPlan || S.nutritionPlan._isDefault)){ S.nutritionPlan=pv.nutritionPlan; ch=true; } if(pv.profile && !S.profile.name){ S.profile=Object.assign(S.profile||{},pv.profile); ch=true; } }
     if(ch){ saveLS(); boot2(); }
     setSync("ok");
   }catch(e){ setSync("local"); return; }
   Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
   Object.keys(S.measure).forEach(k=>dirty.add("measure/"+k));
-  dirty.add("meta/settings"); if(S.program) dirty.add("meta/program");
+  dirty.add("meta/settings"); if(S.program || S.nutritionPlan) dirty.add("meta/program");
   flush();
 }
 function queue(path){ dirty.add(path); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
@@ -1193,7 +1193,7 @@ function renderNutrition(){
       const card=el.closest("[data-meal]"), meal=p.meals.find(x=>x.id===card.dataset.meal);
       if(!meal) return;
       const k=el.dataset.mealField, value=el.type==="number" ? Math.max(0,num(el.value)||0) : el.value;
-      meal[k]=value; p.updatedAt=now(); saveLS(); queue("meta/program");
+      meal[k]=value; p._isDefault=false; p.updatedAt=now(); saveLS(); queue("meta/program");
       if(k==="calories" || k==="protein" || k==="carbs" || k==="fat") {
         const badge=card.querySelector(".badge"); if(badge) badge.textContent=Math.round(num(meal.calories)||0)+" kcal";
         document.getElementById("nutritionTotals").innerHTML="";
@@ -1205,7 +1205,7 @@ function renderNutrition(){
   });
   host.querySelectorAll("[data-meal-del]").forEach(btn=>btn.addEventListener("click",()=>{
     if(!confirm("حذف هذه الوجبة؟")) return;
-    p.meals=p.meals.filter(m=>m.id!==btn.dataset.mealDel); p.updatedAt=now(); saveLS(); queue("meta/program"); renderNutrition();
+    p.meals=p.meals.filter(m=>m.id!==btn.dataset.mealDel); p._isDefault=false; p.updatedAt=now(); saveLS(); queue("meta/program"); renderNutrition();
   }));
   document.getElementById("nutritionNotes").value=p.notes||"";
 }
@@ -1213,11 +1213,11 @@ function addNutritionMeal(){
   ensureNutritionPlan();
   const p=S.nutritionPlan;
   p.meals.push({id:"meal_"+uid(),type:"وجبة أخرى",foods:"",calories:0,protein:0,carbs:0,fat:0,notes:""});
-  p.updatedAt=now(); saveLS(); queue("meta/program"); renderNutrition();
+  p._isDefault=false; p.updatedAt=now(); saveLS(); queue("meta/program"); renderNutrition();
   const cards=document.querySelectorAll("#mealHost .meal-card"); if(cards.length) cards[cards.length-1].scrollIntoView({behavior:"smooth",block:"center"});
 }
 function saveNutritionNotes(){
-  ensureNutritionPlan(); S.nutritionPlan.notes=document.getElementById("nutritionNotes").value; S.nutritionPlan.updatedAt=now(); saveLS(); queue("meta/program");
+  ensureNutritionPlan(); S.nutritionPlan.notes=document.getElementById("nutritionNotes").value; S.nutritionPlan._isDefault=false; S.nutritionPlan.updatedAt=now(); saveLS(); queue("meta/program");
 }
 
 /* ============================================================
@@ -1807,7 +1807,6 @@ document.getElementById("impGo").addEventListener("click", ()=>{
     if(o.customEx) S.customEx = Object.assign({}, o.customEx, S.customEx);
     if(o.program) S.program = o.program;
     if(o.nutritionPlan) S.nutritionPlan = o.nutritionPlan;
-    if(o.profile) S.profile = Object.assign(S.profile||{},o.profile);
     if(o.profile) S.profile = Object.assign(S.profile||{},o.profile);
     saveLS();
     Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
