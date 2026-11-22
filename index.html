@@ -355,6 +355,8 @@ body.ob header,body.ob nav{display:none}
   <section class="tab" id="tab-nutrition">
     <div class="card">
       <div class="ttl"><h2>البرنامج الغذائي</h2><span class="badge">IRON PULSE</span></div>
+      <div class="grid2" style="margin:10px 0"><div><label class="fl" for="nutritionTarget">احتياج السعرات اليومي (kcal)</label><input type="number" min="0" step="1" id="nutritionTarget" inputmode="numeric" placeholder="مثال: 2500"></div></div>
+      <div id="nutritionRemaining" class="card" style="padding:12px;margin:0 0 12px;background:var(--panel-2, var(--card))"></div>
       <div class="sub" style="margin:5px 0 12px">أنشئ خطة غذائية يومية مخصصة. يمكنك تعديل الوجبات أو إضافة وحذف أي وجبة.</div>
       <div class="tiles" style="margin:0" id="nutritionTotals"></div>
     </div>
@@ -377,6 +379,19 @@ body.ob header,body.ob nav{display:none}
         <div><label class="fl" for="m_weight">وزن الجسم (كغ)</label><input type="number" step="0.1" inputmode="decimal" id="m_weight"></div>
       </div>
       <div class="grid3" style="margin-top:8px" id="mFields"></div>
+      <div class="card" style="margin:12px 0 0;padding:12px;background:var(--panel-2, var(--card))">
+        <div class="ttl"><h3>حاسبة نسبة الدهون — US Navy</h3></div>
+        <div class="grid2">
+          <div><label class="fl" for="bfSex">الجنس</label><select id="bfSex"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+          <div><label class="fl" for="bfHeight">الطول (سم)</label><input type="number" id="bfHeight" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 175"></div>
+          <div><label class="fl" for="bfWaist">محيط الخصر (سم)</label><input type="number" id="bfWaist" min="1" step="0.1" inputmode="decimal"></div>
+          <div><label class="fl" for="bfNeck">محيط الرقبة (سم)</label><input type="number" id="bfNeck" min="1" step="0.1" inputmode="decimal"></div>
+          <div id="bfHipWrap"><label class="fl" for="bfHip">محيط الأرداف (سم)</label><input type="number" id="bfHip" min="1" step="0.1" inputmode="decimal"></div>
+        </div>
+        <button class="btn sm" id="bfCalc" style="margin-top:10px">احسب نسبة الدهون</button>
+        <div id="bfResult" class="hint" style="margin-top:10px" aria-live="polite">أدخل القياسات المطلوبة لحساب تقديري وفق معادلة US Navy.</div>
+        <div class="hint">النتيجة تقديرية وتتأثر بدقة أخذ القياسات؛ استخدم نفس المواضع والظروف عند المقارنة.</div>
+      </div>
       <button class="btn pri block" id="mSave" style="margin-top:12px">حفظ القياس</button>
     </div>
     <div class="card pad0">
@@ -644,8 +659,8 @@ const TPL = {
 };
 
 const DAY_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const MFIELDS = [["chest","الصدر"],["shoulders","الكتفين"],["arm","العضد"],
-  ["waist","الخصر"],["hips","الأرداف"],["thigh","الفخذ"],["calf","السمانة"],["neck","الرقبة"]];
+const MFIELDS = [["chest","الصدر"],["shoulders","الكتفين"],["waist","الخصر"],["hips","الأرداف"],["neck","الرقبة"],["armR","العضد — يمين"],["armL","العضد — يسار"],["forearmR","الساعد — يمين"],["forearmL","الساعد — يسار"],["thighR","الفخذ — يمين"],["thighL","الفخذ — يسار"],["calfR","السمانة — يمين"],["calfL","السمانة — يسار"]];
+const LEGACY_MFIELDS = [["arm","العضد (قياس سابق)"],["thigh","الفخذ (قياس سابق)"],["calf","السمانة (قياس سابق)"]];
 const RESTS = [60,90,120,150,180,240];
 
 /* ============================================================
@@ -1165,16 +1180,33 @@ function nutritionTotals(){
   const meals=(S.nutritionPlan&&S.nutritionPlan.meals)||[];
   return meals.reduce((a,m)=>{["calories","protein","carbs","fat"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0});
 }
+function mealsEatenTotals(){
+  const meals=(S.nutritionPlan&&S.nutritionPlan.meals)||[];
+  return meals.filter(m=>m.eaten).reduce((a,m)=>{["calories","protein","carbs","fat"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0});
+}
+function saveNutritionTarget(){ensureNutritionPlan();S.nutritionPlan.targetCalories=Math.max(0,num(document.getElementById("nutritionTarget").value)||0);S.nutritionPlan.updatedAt=now();saveLS();queue("meta/program");renderNutrition();}
+function calcNavyBodyFat(){
+  const sex=document.getElementById("bfSex").value, height=num(document.getElementById("bfHeight").value), waist=num(document.getElementById("bfWaist").value), neck=num(document.getElementById("bfNeck").value), hip=num(document.getElementById("bfHip").value), out=document.getElementById("bfResult");
+  if(!height||!waist||!neck||(sex==="female"&&!hip)){out.textContent="أكمل الطول والخصر والرقبة، وأضف الأرداف للإناث.";out.dataset.value="";return;}
+  if(height<=0||waist<=neck||(sex==="female"&&waist+hip<=neck)){out.textContent="تحقق من القياسات؛ يجب أن تكون القيم موجبة وأن يكون محيط الخصر أكبر من الرقبة.";out.dataset.value="";return;}
+  const inch=cm=>cm/2.54, log10=x=>Math.log(x)/Math.LN10;
+  const pct=sex==="male"?86.010*log10(inch(waist-neck))-70.041*log10(inch(height))+36.76:163.205*log10(inch(waist+hip-neck))-97.684*log10(inch(height))-78.387;
+  if(!isFinite(pct)||pct<0||pct>75){out.textContent="تعذر حساب نتيجة منطقية؛ راجع الوحدات والقياسات.";out.dataset.value="";return;}
+  out.dataset.value=String(round(pct,1));out.textContent=`نسبة الدهون التقديرية: ${round(pct,1)}%`;
+}
 function renderNutrition(){
   ensureNutritionPlan();
   const p=S.nutritionPlan, totals=nutritionTotals();
   const labels=[["calories","السعرات","kcal"],["protein","البروتين","g"],["carbs","الكربوهيدرات","g"],["fat","الدهون","g"]];
-  document.getElementById("nutritionTotals").innerHTML=labels.map(([k,l,u])=>
-    `<div class="tile"><div class="lb">${l}</div><div class="v">${Math.round(totals[k])}</div><div class="d">${u} يوميًا</div></div>`).join("");
+  const eatenTotals=mealsEatenTotals(), target=Math.max(0,num(p.targetCalories)||0), remaining=target?Math.max(0,target-eatenTotals.calories):null;
+  document.getElementById("nutritionTotals").innerHTML=labels.map(([k,l,u])=>`<div class="tile"><div class="lb">${l} — المتناول</div><div class="v">${Math.round(eatenTotals[k])}</div><div class="d">${u}</div></div>`).join("");
+  document.getElementById("nutritionTarget").value=p.targetCalories||"";
+  document.getElementById("nutritionRemaining").innerHTML=target?`<div class="ttl"><h3>السعرات المتبقية</h3><strong>${Math.round(remaining)} / ${Math.round(target)} kcal</strong></div><div class="progress" style="margin-top:8px"><span style="width:${Math.min(100,eatenTotals.calories/target*100)}%"></span></div><div class="hint" style="margin-top:6px">${eatenTotals.calories>target?`تجاوزت الهدف بـ ${Math.round(eatenTotals.calories-target)} kcal`:"يُخصم الاستهلاك فقط عند تحديد الوجبة بأنها تم تناولها."}</div>`:`<div class="hint">أدخل احتياجك اليومي من السعرات لعرض المتبقي تلقائيًا.</div>`;
   const host=document.getElementById("mealHost");
   host.innerHTML=p.meals.map((m,i)=>`
     <div class="card meal-card" data-meal="${esc(m.id)}">
       <div class="ttl"><h2>الوجبة ${i+1}</h2><span class="badge">${Math.round(num(m.calories)||0)} kcal</span><button class="ebtn danger" data-meal-del="${esc(m.id)}" aria-label="حذف الوجبة">×</button></div>
+      <label class="fl" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-meal-eaten ${m.eaten?"checked":""} style="width:auto"> تم تناول هذه الوجبة</label>
       <label class="fl" for="mealType_${esc(m.id)}" style="margin-top:9px">نوع الوجبة</label>
       <select id="mealType_${esc(m.id)}" data-meal-field="type">${MEAL_TYPES.map(t=>`<option value="${t}"${m.type===t?" selected":""}>${t}</option>`).join("")}</select>
       <label class="fl" style="margin-top:9px">الأصناف / مكونات الوجبة</label>
@@ -1188,6 +1220,7 @@ function renderNutrition(){
       <label class="fl" style="margin-top:9px">ملاحظات الوجبة</label>
       <textarea rows="2" data-meal-field="notes" placeholder="مثال: يمكن استبدال الدجاج بالتونة، أو تناولها قبل التمرين بساعتين.">${esc(m.notes||"")}</textarea>
     </div>`).join("") || `<div class="empty">لا توجد وجبات. اضغط «إضافة وجبة» لإنشاء أول وجبة.</div>`;
+  host.querySelectorAll("[data-meal-eaten]").forEach(el=>el.addEventListener("change",()=>{const meal=p.meals.find(x=>x.id===el.closest("[data-meal]").dataset.meal);if(!meal)return;meal.eaten=el.checked;p.updatedAt=now();saveLS();queue("meta/program");renderNutrition();}));
   host.querySelectorAll("[data-meal-field]").forEach(el=>{
     const save=()=>{
       const card=el.closest("[data-meal]"), meal=p.meals.find(x=>x.id===card.dataset.meal);
@@ -1196,9 +1229,10 @@ function renderNutrition(){
       meal[k]=value; p._isDefault=false; p.updatedAt=now(); saveLS(); queue("meta/program");
       if(k==="calories" || k==="protein" || k==="carbs" || k==="fat") {
         const badge=card.querySelector(".badge"); if(badge) badge.textContent=Math.round(num(meal.calories)||0)+" kcal";
-        document.getElementById("nutritionTotals").innerHTML="";
-        const t=nutritionTotals();
-        document.getElementById("nutritionTotals").innerHTML=labels.map(([key,l,u])=>`<div class="tile"><div class="lb">${l}</div><div class="v">${Math.round(t[key])}</div><div class="d">${u} يوميًا</div></div>`).join("");
+        const t=mealsEatenTotals();
+        document.getElementById("nutritionTotals").innerHTML=labels.map(([key,l,u])=>`<div class="tile"><div class="lb">${l} — المتناول</div><div class="v">${Math.round(t[key])}</div><div class="d">${u}</div></div>`).join("");
+        const target=Math.max(0,num(p.targetCalories)||0),rem=document.getElementById("nutritionRemaining");
+        if(rem)rem.innerHTML=target?`<div class="ttl"><h3>السعرات المتبقية</h3><strong>${Math.round(Math.max(0,target-t.calories))} / ${Math.round(target)} kcal</strong></div><div class="progress" style="margin-top:8px"><span style="width:${Math.min(100,t.calories/target*100)}%"></span></div>`:`<div class="hint">أدخل احتياجك اليومي من السعرات لعرض المتبقي تلقائيًا.</div>`;
       }
     };
     el.addEventListener(el.tagName==="SELECT"||el.type==="number"?"change":"change",save);
@@ -1234,6 +1268,9 @@ function saveMeasure(){
   const wv = num(document.getElementById("m_weight").value);
   if(wv!=null){ rec.weight = wv; any=true; }
   MFIELDS.forEach(([k])=>{ const v2=num(document.getElementById("m_"+k).value); if(v2!=null){ rec[k]=v2; any=true; } });
+  const h=num(document.getElementById("bfHeight").value); if(h!=null){rec.height=h;any=true;}
+  rec.sex=document.getElementById("bfSex").value;
+  const bf=num(document.getElementById("bfResult").dataset.value||""); if(bf!=null){rec.bodyFat=bf;any=true;}
   if(!any){ toast("أدخل قيمة واحدة على الأقل"); return; }
   const prev = Object.values(S.measure).find(m=>!m.deleted && m.date===date);
   rec.id = prev ? prev.id : uid();
@@ -1241,6 +1278,8 @@ function saveMeasure(){
   S.measure[rec.id] = rec; saveLS(); queue("measure/"+rec.id);
   document.getElementById("m_weight").value="";
   MFIELDS.forEach(([k])=>document.getElementById("m_"+k).value="");
+  document.getElementById("bfResult").textContent="أدخل القياسات المطلوبة لحساب تقديري وفق معادلة US Navy.";
+  document.getElementById("bfResult").dataset.value="";
   renderAll(); toast(prev?"تم تحديث قياس هذا التاريخ":"تم حفظ القياس ✓");
 }
 function measList(){ return Object.values(S.measure).filter(m=>!m.deleted)
@@ -1252,6 +1291,8 @@ function renderMeasure(){
     const parts = [];
     if(m.weight!=null) parts.push(`الوزن ${L(m.weight)}كغ`);
     MFIELDS.forEach(([k,l])=>{ if(m[k]!=null) parts.push(`${l} ${L(m[k])}`); });
+    LEGACY_MFIELDS.forEach(([k,l])=>{ if(m[k]!=null) parts.push(`${l} ${L(m[k])}`); });
+    if(m.bodyFat!=null) parts.push(`نسبة الدهون ${L(m.bodyFat)}%`);
     return `<div class="hitem"><div style="flex:1">
       <div class="d1">${L(dm(m.date))} <span class="hint">${parse(m.date).getFullYear()}</span></div>
       <div class="d2">${parts.join(" · ")||"—"}</div></div>
@@ -1727,6 +1768,9 @@ document.getElementById("saveBtn").addEventListener("click", saveSession);
 document.getElementById("mSave").addEventListener("click", saveMeasure);
 document.getElementById("addMealBtn").addEventListener("click", addNutritionMeal);
 document.getElementById("nutritionNotes").addEventListener("change", saveNutritionNotes);
+document.getElementById("nutritionTarget").addEventListener("change", saveNutritionTarget);
+document.getElementById("bfCalc").addEventListener("click", calcNavyBodyFat);
+document.getElementById("bfSex").addEventListener("change", e=>{document.getElementById("bfHipWrap").style.display=e.target.value==="female"?"block":"none";});
 document.getElementById("mPick").addEventListener("change", renderCharts);
 document.getElementById("exPick").addEventListener("change", renderCharts);
 document.getElementById("wkPick").addEventListener("change", renderLoad);
@@ -1836,6 +1880,7 @@ window.addEventListener("resize", ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if
   }catch(e){}
   buildMFields();
   document.getElementById("mDate").value = today();
+  document.getElementById("bfHipWrap").style.display="none";
   document.getElementById("logDate").value = curDate;
   paint();
   renderAll();
