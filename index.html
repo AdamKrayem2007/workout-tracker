@@ -384,32 +384,11 @@ body.ob header,body.ob nav{display:none}
         <div class="hint" style="margin-top:8px">سجّل الماء الذي شربته فعليًا. يمكنك تعديل هدفك وحذف أي إضافة بالخطأ.</div>
       </div>
       <div class="sub" style="margin:5px 0 12px">أنشئ خطة غذائية يومية مخصصة. يمكنك تعديل الوجبات أو إضافة وحذف أي وجبة.</div>
-      <div class="card" id="supplementsCard" style="padding:12px;margin:0 0 14px;background:var(--panel-2, var(--card))">
-        <div class="ttl"><h3>المكملات والفيتامينات والمعادن</h3><span class="badge">متابعة يومية</span></div>
-        <p class="hint" style="margin:6px 0 10px">نظّم العناصر التي تستخدمها وسجّل الكمية وموعد الاستخدام، وتابع ما تم تناوله كل يوم.</p>
-        <div class="grid2">
-          <div><label class="fl" for="supplementCategory">التصنيف</label><select id="supplementCategory"><option value="supplement">مكمل غذائي</option><option value="vitamin">فيتامين</option><option value="mineral">معدن</option></select></div>
-          <div><label class="fl" for="supplementName">الاسم</label><input id="supplementName" type="text" maxlength="70" placeholder="مثال: Whey Protein"></div>
-          <div><label class="fl" for="supplementDose">حجم الحصة / الجرعة</label><input id="supplementDose" type="text" maxlength="60" placeholder="مثال: مكيال واحد (30 g)"></div>
-          <div><label class="fl" for="supplementTiming">موعد الاستخدام</label><input id="supplementTiming" type="text" maxlength="70" placeholder="مثال: بعد التمرين"></div>
-        </div>
-        <div class="card" style="padding:10px;margin-top:10px;background:var(--card)">
-          <div class="ttl"><h3>القيم الغذائية لكل حصة</h3><span class="hint">حسب ملصق المنتج</span></div>
-          <div class="grid2" style="margin-top:8px">
-            <div><label class="fl" for="supplementCalories">السعرات (kcal)</label><input id="supplementCalories" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
-            <div><label class="fl" for="supplementProtein">البروتين (g)</label><input id="supplementProtein" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
-            <div><label class="fl" for="supplementCarbs">الكربوهيدرات (g)</label><input id="supplementCarbs" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
-            <div><label class="fl" for="supplementFat">الدهون (g)</label><input id="supplementFat" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
-            <div><label class="fl" for="supplementFiber">الألياف (g)</label><input id="supplementFiber" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
-          </div>
-          <div class="hint" style="margin-top:7px">الفيتامينات والمعادن التي لا تحتوي على سعرات أو ماكروز اترك قيمها صفرًا.</div>
-        </div>
-        <label class="fl" for="supplementNotes" style="margin-top:8px">ملاحظات</label>
-        <textarea id="supplementNotes" rows="2" maxlength="300" placeholder="ملاحظات اختيارية"></textarea>
-        <button class="btn pri block" id="supplementAdd" style="margin-top:9px">＋ إضافة إلى قائمتي</button>
-        <div id="supplementHost" style="margin-top:10px"></div>
-        <div class="hint" style="margin-top:9px">عند تسجيل تناول الحصة، تُضاف قيمها إلى المتناول اليومي وتُخصم تلقائيًا من المتبقي، تمامًا مثل الوجبات. أدخل القيم كما هي على ملصق المنتج. للتنظيم والتسجيل فقط؛ لا يقدم التطبيق وصفات أو جرعات طبية.</div>
+      <div class="card" style="padding:10px;margin:0 0 12px;background:var(--panel-2, var(--card))">
+        <div class="ttl"><h3>المكملات المسجلة</h3><button class="btn sm" type="button" data-open-supplements>إدارة المكملات</button></div>
+        <div id="nutritionSupplementsSummary" class="wrap" style="gap:7px;margin-top:9px"></div>
       </div>
+
       <div class="tiles" style="margin:0" id="nutritionTotals"></div>
     </div>
     <div id="mealHost"></div>
@@ -418,6 +397,42 @@ body.ob header,body.ob nav{display:none}
       <div class="ttl"><h2>ملاحظات البرنامج الغذائي</h2></div>
       <textarea id="nutritionNotes" rows="3" placeholder="مثال: اشرب كمية كافية من الماء، ويمكن تبديل مصادر البروتين حسب المتاح..."></textarea>
       <div class="hint" style="margin-top:6px">تُحفظ التعديلات تلقائيًا على هذا الجهاز، وتدخل ضمن النسخة الاحتياطية ومزامنة التطبيق عند توفرها.</div>
+    </div>
+  </section>
+
+
+
+  <!-- ================= SUPPLEMENTS ================= -->
+  <section class="tab" id="tab-supplements">
+    <div class="card">
+      <div class="ttl"><h2>المكملات والفيتامينات والمعادن</h2><span class="badge">متابعة يومية</span></div>
+      <p class="hint" style="margin:6px 0 10px">أضف مكملاتك وسجّل قيمها الغذائية وعدد الحصص التي تتناولها. تُحتسب القيم تلقائيًا ضمن استهلاكك اليومي في تبويب التغذية.</p>
+            <div class="card" id="supplementsCard" style="padding:12px;margin:0 0 14px;background:var(--panel-2, var(--card))">
+              <div class="ttl"><h3>المكملات والفيتامينات والمعادن</h3><span class="badge">متابعة يومية</span></div>
+              <p class="hint" style="margin:6px 0 10px">نظّم العناصر التي تستخدمها وسجّل الكمية وموعد الاستخدام، وتابع ما تم تناوله كل يوم.</p>
+              <div class="grid2">
+                <div><label class="fl" for="supplementCategory">التصنيف</label><select id="supplementCategory"><option value="supplement">مكمل غذائي</option><option value="vitamin">فيتامين</option><option value="mineral">معدن</option></select></div>
+                <div><label class="fl" for="supplementName">الاسم</label><input id="supplementName" type="text" maxlength="70" placeholder="مثال: Whey Protein"></div>
+                <div><label class="fl" for="supplementDose">حجم الحصة / الجرعة</label><input id="supplementDose" type="text" maxlength="60" placeholder="مثال: مكيال واحد (30 g)"></div>
+                <div><label class="fl" for="supplementTiming">موعد الاستخدام</label><input id="supplementTiming" type="text" maxlength="70" placeholder="مثال: بعد التمرين"></div>
+              </div>
+              <div class="card" style="padding:10px;margin-top:10px;background:var(--card)">
+                <div class="ttl"><h3>القيم الغذائية لكل حصة</h3><span class="hint">حسب ملصق المنتج</span></div>
+                <div class="grid2" style="margin-top:8px">
+                  <div><label class="fl" for="supplementCalories">السعرات (kcal)</label><input id="supplementCalories" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+                  <div><label class="fl" for="supplementProtein">البروتين (g)</label><input id="supplementProtein" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+                  <div><label class="fl" for="supplementCarbs">الكربوهيدرات (g)</label><input id="supplementCarbs" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+                  <div><label class="fl" for="supplementFat">الدهون (g)</label><input id="supplementFat" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+                  <div><label class="fl" for="supplementFiber">الألياف (g)</label><input id="supplementFiber" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+                </div>
+                <div class="hint" style="margin-top:7px">الفيتامينات والمعادن التي لا تحتوي على سعرات أو ماكروز اترك قيمها صفرًا.</div>
+              </div>
+              <label class="fl" for="supplementNotes" style="margin-top:8px">ملاحظات</label>
+              <textarea id="supplementNotes" rows="2" maxlength="300" placeholder="ملاحظات اختيارية"></textarea>
+              <button class="btn pri block" id="supplementAdd" style="margin-top:9px">＋ إضافة إلى قائمتي</button>
+              <div id="supplementHost" style="margin-top:10px"></div>
+              <div class="hint" style="margin-top:9px">عند تسجيل تناول الحصة، تُضاف قيمها إلى المتناول اليومي وتُخصم تلقائيًا من المتبقي، تمامًا مثل الوجبات. أدخل القيم كما هي على ملصق المنتج. للتنظيم والتسجيل فقط؛ لا يقدم التطبيق وصفات أو جرعات طبية.</div>
+            </div>
     </div>
   </section>
 
@@ -569,6 +584,9 @@ body.ob header,body.ob nav{display:none}
   <button data-tab="nutrition" aria-selected="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM8 9h8M8 13h5M8 16h3"/></svg>
     التغذية</button>
+  <button data-tab="supplements" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3h4M11 3v6l-5.5 9.2A2 2 0 0 0 7.2 21h9.6a2 2 0 0 0 1.7-2.8L13 9V3"/><path d="M8.5 15h7"/></svg>
+    المكملات</button>
   <button data-tab="measure" aria-selected="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 12a8.5 8.5 0 0 1 17 0z"/><path d="M12 12l4-3.5M3.5 12h17"/></svg>
     القياسات</button>
@@ -1352,7 +1370,7 @@ function renderNutrition(){
   const eatenTotals=mealsEatenTotals();
   document.getElementById("nutritionTotals").innerHTML=labels.map(([k,l,u])=>`<div class="tile"><div class="lb">${l} — المتناول</div><div class="v">${Math.round(eatenTotals[k])}</div><div class="d">${u}</div></div>`).join("");
   renderNutritionTargets();
-  renderSupplements();
+  renderNutritionSupplementsSummary();
   const host=document.getElementById("mealHost");
   host.innerHTML=p.meals.map((m,i)=>`
     <div class="card meal-card" data-meal="${esc(m.id)}">
@@ -1408,6 +1426,17 @@ function saveNutritionNotes(){
 function supplementPerServing(item){
   const p=item.perServing&&typeof item.perServing==="object"?item.perServing:{};
   return {calories:Math.max(0,num(p.calories)||0),protein:Math.max(0,num(p.protein)||0),carbs:Math.max(0,num(p.carbs)||0),fat:Math.max(0,num(p.fat)||0),fiber:Math.max(0,num(p.fiber)||0)};
+}
+function renderNutritionSupplementsSummary(){
+  const host=document.getElementById("nutritionSupplementsSummary");if(!host)return;
+  const items=Array.isArray(S.supplements)?S.supplements:[];
+  if(!items.length){host.innerHTML='<span class="hint">لا توجد مكملات مسجلة بعد.</span>';return;}
+  const labels={supplement:"مكمل",vitamin:"فيتامين",mineral:"معدن"};
+  host.innerHTML=items.map(item=>{
+    const entries=item.intakeLog&&Array.isArray(item.intakeLog[today()])?item.intakeLog[today()]:[];
+    const servings=entries.reduce((sum,e)=>sum+Math.max(0,num(e.servings)||0),0);
+    return '<span class="badge" style="white-space:normal">'+esc(item.name)+' · '+esc(labels[item.category]||"مكمل")+' · اليوم: '+Number(servings.toFixed(1))+' حصة</span>';
+  }).join("");
 }
 function renderSupplements(){
   const host=document.getElementById("supplementHost"); if(!host)return;
@@ -1976,7 +2005,7 @@ function renderAll(){
   showOnboard(false);
   const greeting=document.getElementById("athleteGreeting");
   if(greeting) greeting.textContent=(S.profile&&S.profile.name) ? "أهلًا "+S.profile.name+" — خطتك تبدأ اليوم" : "مساحة تدريبك الشخصية";
-  ensureNutritionPlan(); buildDayPicker(); buildTimerBtns(); renderToday(); renderPlan(); renderNutrition(); renderWater(); renderMeasure();
+  ensureNutritionPlan(); buildDayPicker(); buildTimerBtns(); renderToday(); renderPlan(); renderNutrition(); renderSupplements(); renderWater(); renderMeasure();
   renderLoad(); renderTiles(); renderCharts(); renderSessions();
 }
 function boot2(){ renderAll(); }
@@ -1989,6 +2018,7 @@ document.getElementById("nav").addEventListener("click", e=>{
   if(b.dataset.tab==="progress"){ renderTiles(); renderCharts(); }
   if(b.dataset.tab==="load") renderLoad();
   if(b.dataset.tab==="nutrition"){ renderNutrition(); renderWater(); }
+  if(b.dataset.tab==="supplements"){ renderSupplements(); }
 });
 document.getElementById("themeBtn").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
@@ -2004,6 +2034,9 @@ document.getElementById("saveBtn").addEventListener("click", saveSession);
 document.getElementById("mSave").addEventListener("click", saveMeasure);
 document.getElementById("addMealBtn").addEventListener("click", addNutritionMeal);
 document.getElementById("supplementAdd").addEventListener("click", addSupplement);
+document.querySelectorAll("[data-open-supplements]").forEach(btn=>btn.addEventListener("click",()=>{
+  const target=document.querySelector('#nav button[data-tab="supplements"]');if(target)target.click();
+}));
 document.getElementById("nutritionNotes").addEventListener("change", saveNutritionNotes);
 ["nutritionTarget","nutritionProteinTarget","nutritionCarbsTarget","nutritionFatTarget","nutritionFiberTarget"].forEach(id=>document.getElementById(id).addEventListener("change",saveNutritionTarget));
 document.getElementById("waterTarget").addEventListener("change", e=>{const v=Math.round(num(e.target.value)||0);if(v<1||v>10000){toast("اجعل الهدف بين 1 و10000 مل");renderWater();return;}waterDay().targetMl=v;saveWater();});
