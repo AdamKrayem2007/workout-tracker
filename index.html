@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متتبع التدريب</title>
+<meta name="description" content="تطبيق لبناء برنامجك التدريبي وتسجيل الأوزان والقياسات ومتابعة الحجم والشدة.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تدريب">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  color-scheme: light;
+  --plane:#f9f9f7; --surface:#fcfcfb; --surface-2:#f2f1ed;
+  --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --line:#e1e0d9; --axis:#c3c2b7;
+  --accent:#c2410c; --accent-ink:#ffffff; --accent-soft:rgba(194,65,12,.10);
+  --s1:#2a78d6; --s2:#1baf7a;
+  --good:#006300; --crit:#d03b3b;
+  --r:14px; --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --plane:#0d0d0d; --surface:#1a1a19; --surface-2:#232321;
+    --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+    --line:#2c2c2a; --axis:#383835;
+    --accent:#ff7a45; --accent-ink:#1a1a19; --accent-soft:rgba(255,122,69,.14);
+    --s1:#3987e5; --s2:#199e70;
+    --good:#0ca30c; --crit:#e66767;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0d0d0d; --surface:#1a1a19; --surface-2:#232321;
+  --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+  --line:#2c2c2a; --axis:#383835;
+  --accent:#ff7a45; --accent-ink:#1a1a19; --accent-soft:rgba(255,122,69,.14);
+  --s1:#3987e5; --s2:#199e70;
+  --good:#0ca30c; --crit:#e66767;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--plane); color:var(--ink);
+  font-family:"SF Arabic","Geeza Pro",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Kufi Arabic",Tahoma,sans-serif;
+  font-size:15px; line-height:1.55; padding-bottom:calc(68px + var(--sb));
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.3}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  padding:calc(10px + var(--st)) 14px 10px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.mark{width:18px;height:18px;flex:none;color:var(--accent)}
+.spacer{flex:1}
+.chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);
+  color:var(--ink-2);background:var(--surface-2);white-space:nowrap}
+.iconbtn{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  width:34px;height:34px;display:grid;place-items:center;color:var(--ink-2);padding:0;flex:none}
+main{padding:14px 14px 10px;max-width:760px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px;margin-bottom:12px}
+.card.pad0{padding:0;overflow:hidden}
+.ttl{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.ttl h2{font-size:17px;flex:1}
+.sub{color:var(--ink-2);font-size:13px}
+.hint{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sep{height:1px;background:var(--line);margin:12px -14px}
+label.fl{display:block;font-size:12px;color:var(--ink-2);margin-bottom:4px}
+
+.btn{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  padding:10px 14px;font-weight:500}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.danger{color:var(--crit)}
+.btn:disabled{opacity:.5}
+.btn.block{width:100%;text-align:center}
+
+/* onboarding */
+#onboard{display:none;padding:18px 14px calc(30px + var(--sb));max-width:620px;margin:0 auto}
+#onboard.on{display:block}
+.tpl{width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px;margin-bottom:10px;display:block}
+.tpl b{display:block;font-size:15.5px;font-weight:600;margin-bottom:2px}
+.tpl span{font-size:13px;color:var(--ink-2)}
+.tpl .days{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+
+.dayhero{display:flex;align-items:flex-start;gap:12px}
+.dayhero .k{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.dayhero h2{font-size:22px}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.ex{border-top:1px solid var(--line);padding:12px 14px}
+.ex:first-of-type{border-top:0}
+.ex .en{font-weight:600;font-size:15px}
+.ex .ar{color:var(--ink-2);font-size:13px}
+.ex .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--surface-2);
+  color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.tag.g{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.last{font-size:12px;color:var(--muted);margin-top:6px}
+.setrow{display:grid;grid-template-columns:22px 1fr 1fr 1fr 34px;gap:6px;align-items:center;margin-top:8px}
+.setrow .n{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+.setrow input{padding:8px;text-align:center;font-variant-numeric:tabular-nums}
+.setrow .tick{width:34px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);
+  display:grid;place-items:center;color:var(--muted);padding:0}
+.setrow .tick[aria-pressed=true]{background:var(--good);border-color:transparent;color:#fff}
+.hdrow{display:grid;grid-template-columns:22px 1fr 1fr 1fr 34px;gap:6px;margin-top:10px}
+.hdrow span{font-size:11px;color:var(--muted);text-align:center}
+.savebar{position:sticky;bottom:calc(68px + var(--sb));z-index:10;padding:10px 0 0}
+
+.timer{display:flex;align-items:center;gap:10px}
+.timer .t{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;min-width:86px}
+.timer.run .t{color:var(--accent)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums}
+.rest td{color:var(--muted)}
+
+/* schedule editor */
+.drow{border-top:1px solid var(--line);padding:10px 0}
+.drow:first-child{border-top:0}
+.dhead{display:flex;align-items:center;gap:8px}
+.dhead b{width:72px;flex:none;font-size:13.5px}
+.dhead .val{flex:1;font-size:13px;color:var(--ink-2)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pk{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--line);color:var(--ink-2)}
+.pk.sel{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:600}
+
+.erow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}
+.erow:first-child{border-top:0}
+.erow .nm{flex:1 1 100%;min-width:0}
+.erow .nm b{font-size:13.5px;font-weight:600;display:block}
+.erow .gap{flex:1}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.stp button{width:28px;height:30px;background:var(--surface-2);border:0;color:var(--ink);padding:0;font-size:16px;line-height:1}
+.stp span{width:24px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+.erow .rp{width:78px;flex:none;padding:6px;text-align:center;font-size:13px;direction:ltr}
+.ebtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--muted);
+  width:30px;height:30px;display:grid;place-items:center;padding:0;flex:none}
+.ebtn.danger{color:var(--crit)}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.tile .lb{font-size:12px;color:var(--ink-2)}
+.tile .v{font-size:25px;font-weight:600;margin-top:2px}
+.tile .d{font-size:12px;color:var(--muted);margin-top:1px}
+.tile .d.up{color:var(--good)}.tile .d.dn{color:var(--crit)}
+
+.chart{position:relative;direction:ltr}
+.chart svg{display:block;width:100%;touch-action:pan-y}
+.lg{display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 6px;direction:rtl}
+.lg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
+.lg span{font-size:12px;color:var(--ink-2)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);
+  border-radius:9px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.14);
+  direction:rtl;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5;font-variant-numeric:tabular-nums}
+.tip.on{opacity:1}
+.tv{display:none;margin-top:8px;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tv.on{display:block}
+.chead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chead h3{font-size:14.5px;flex:1}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 10px;
+  border:1px dashed var(--line);border-radius:10px}
+
+.hitem{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 14px}
+.hitem:first-child{border-top:0}
+.hitem .d1{font-weight:600;font-size:14px}
+.hitem .d2{font-size:12px;color:var(--muted)}
+.del{background:none;border:0;color:var(--muted);padding:6px;border-radius:8px}
+
+nav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--surface);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--sb)}
+nav button{background:none;border:0;padding:9px 1px 7px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500}
+nav button[aria-selected=true]{color:var(--accent)}
+nav svg{width:20px;height:20px}
+.toast{position:fixed;inset-inline:0;bottom:calc(80px + var(--sb));margin:auto;width:max-content;
+  max-width:88%;background:var(--ink);color:var(--plane);padding:9px 16px;border-radius:999px;
+  font-size:13.5px;z-index:40;opacity:0;transition:opacity .2s,transform .2s;transform:translateY(6px);
+  pointer-events:none;text-align:center}
+.toast.on{opacity:1;transform:none}
+@media(min-width:620px){ .tiles{grid-template-columns:repeat(4,1fr)} }
+body.ob header,body.ob nav{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>
+    متتبع التدريب</div>
+  <div class="spacer"></div>
+  <span class="chip" id="sync">محلي</span>
+  <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الليلي">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8z"/></svg>
+  </button>
+</header>
+
+<!-- ================= ONBOARDING ================= -->
+<section id="onboard">
+  <div style="text-align:center;margin:10px 0 22px">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round">
+      <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>
+    <h1 style="font-size:22px;margin-top:8px">متتبع التدريب</h1>
+    <div class="sub" style="margin-top:4px">ابدأ بقالب جاهز وعدّله كما تشاء، أو ابنِ برنامجك من الصفر.</div>
+  </div>
+  <div id="tplHost"></div>
+  <div class="hint" style="text-align:center;margin-top:14px">
+    كل شيء يُحفظ على جهازك. يمكنك تغيير البرنامج أو استبداله في أي وقت.</div>
+</section>
+
+<main id="app">
+  <!-- ================= TODAY ================= -->
+  <section class="tab on" id="tab-today">
+    <div class="card">
+      <div class="dayhero">
+        <div style="flex:1">
+          <div class="k" id="tDate">—</div>
+          <h2 id="tTitle">—</h2>
+          <div class="sub" id="tSub"></div>
+        </div>
+        <span class="badge" id="tWeek">—</span>
+      </div>
+      <div class="sep"></div>
+      <div class="row">
+        <div style="flex:1">
+          <label class="fl" for="pickDay">التمرين</label>
+          <select id="pickDay"></select>
+        </div>
+        <div style="width:132px">
+          <label class="fl" for="logDate">التاريخ</label>
+          <input type="date" id="logDate">
+        </div>
+      </div>
+    </div>
+
+    <div class="card pad0" id="exHost"></div>
+
+    <div class="card">
+      <div class="ttl"><h2>مؤقت الراحة</h2></div>
+      <div class="timer" id="timer" style="margin-top:8px">
+        <div class="t" id="tClock">0:00</div>
+        <div class="wrap" style="flex:1" id="timerBtns"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="fl" for="note">ملاحظات الحصة</label>
+      <textarea id="note" rows="2" placeholder="إحساس الجهد، ألم، نوم، طاقة…"></textarea>
+    </div>
+
+    <div class="savebar">
+      <button class="btn pri block" id="saveBtn">حفظ الحصة</button>
+      <div class="hint" style="text-align:center;margin-top:6px" id="saveHint"></div>
+    </div>
+  </section>
+
+  <!-- ================= PLAN ================= -->
+  <section class="tab" id="tab-plan">
+    <div class="card">
+      <div class="ttl"><h2 id="progName">البرنامج</h2>
+        <button class="btn sm" id="renameBtn">تسمية</button></div>
+      <div class="sub" id="progMeta"></div>
+    </div>
+
+    <div class="card">
+      <div class="ttl"><h2>الجدول الأسبوعي</h2></div>
+      <div class="sub" style="margin-bottom:6px">اختر تمارين كل يوم. إذا اخترت أكثر من تمرين لليوم نفسه فسيتناوبان أسبوعًا بأسبوع.</div>
+      <div id="schedHost"></div>
+    </div>
+
+    <div class="card">
+      <div class="ttl"><h2>التمارين</h2>
+        <button class="btn sm" id="newWoBtn">+ تمرين جديد</button></div>
+      <div id="editHost" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="ttl"><h2>ملاحظات البرنامج</h2></div>
+      <div class="sub" style="margin-bottom:8px">قواعد التنفيذ، الإحماء، التعافي — أي شيء تريد أن تراه أمامك.</div>
+      <textarea id="progNotes" rows="5" placeholder="مثال:&#10;• الراحة بين المجموعات 2–3 دقائق&#10;• المجموعة الأولى قريبة من الفشل&#10;• لا تصل للفشل في الرفعة الميتة"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="ttl"><h2>الإعدادات</h2></div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label class="fl" for="wsDay">بداية الأسبوع</label><select id="wsDay"></select></div>
+        <div><label class="fl" for="restSec">الراحة الافتراضية</label><select id="restSec"></select></div>
+      </div>
+      <label class="fl" style="margin-top:10px" for="startDate">بداية الأسبوع الأول من البرنامج</label>
+      <input type="date" id="startDate">
+      <div class="wrap" style="margin-top:10px">
+        <button class="btn sm" id="flipBtn">إزاحة التناوب أسبوعًا</button>
+        <button class="btn sm" id="thisWeekBtn">اجعل هذا الأسبوع هو الأول</button>
+      </div>
+      <div class="sep"></div>
+      <button class="btn sm danger" id="switchBtn">استبدال البرنامج بقالب آخر</button>
+    </div>
+
+    <div class="card">
+      <div class="ttl"><h2>العمل بدون إنترنت والتثبيت</h2></div>
+      <div id="instHost" class="sub" style="margin:6px 0 10px"></div>
+      <button class="btn block" id="offBtn">تحميل نسخة تعمل بدون إنترنت</button>
+      <div class="hint" style="margin-top:8px">النسخة المستقلة ملف واحد يحمل بياناتك وبرنامجك لحظة التحميل، وتكمل الحفظ داخل نفسها.</div>
+    </div>
+  </section>
+
+  <!-- ================= MEASUREMENTS ================= -->
+  <section class="tab" id="tab-measure">
+    <div class="card">
+      <div class="ttl"><h2>قياس جديد</h2></div>
+      <div class="sub" style="margin-bottom:10px">املأ ما تقيسه فقط. قِس في نفس الوقت وبنفس الظروف.</div>
+      <div class="grid2">
+        <div><label class="fl" for="mDate">التاريخ</label><input type="date" id="mDate"></div>
+        <div><label class="fl" for="m_weight">وزن الجسم (كغ)</label><input type="number" step="0.1" inputmode="decimal" id="m_weight"></div>
+      </div>
+      <div class="grid3" style="margin-top:8px" id="mFields"></div>
+      <button class="btn pri block" id="mSave" style="margin-top:12px">حفظ القياس</button>
+    </div>
+    <div class="card pad0">
+      <div style="padding:14px 14px 10px"><div class="ttl"><h2>سجل القياسات</h2></div></div>
+      <div id="mHost"></div>
+    </div>
+  </section>
+
+  <!-- ================= LOAD ================= -->
+  <section class="tab" id="tab-load">
+    <div class="tiles" id="loadTiles"></div>
+    <div class="card">
+      <div class="chead"><h3>المجموعات لكل عضلة</h3>
+        <select id="wkPick" style="width:auto;flex:none;padding:5px 8px;font-size:13px"></select>
+        <button class="btn sm" data-tv="cSetsG">جدول</button></div>
+      <div class="sub" style="margin:-4px 0 8px">عدد مجموعات العمل في الأسبوع المختار — المقياس الأساسي للحجم التدريبي</div>
+      <div id="cSetsG"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>إجمالي المجموعات أسبوعيًا</h3>
+        <button class="btn sm" data-tv="cSetsW">جدول</button></div>
+      <div id="cSetsW"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>الحجم بالتونّاج</h3>
+        <button class="btn sm" data-tv="cTon">جدول</button></div>
+      <div class="sub" style="margin:-4px 0 8px">مجموع (وزن × تكرارات) لكل أسبوع</div>
+      <div id="cTon"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>الشدة النسبية</h3>
+        <button class="btn sm" data-tv="cPct">جدول</button></div>
+      <div class="sub" style="margin:-4px 0 8px">متوسط نسبة وزن المجموعة إلى أفضل تقدير 1RM لنفس التمرين حتى ذلك التاريخ</div>
+      <div id="cPct"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>شدة الجهد (متوسط RIR)</h3>
+        <button class="btn sm" data-tv="cRir">جدول</button></div>
+      <div class="sub" style="margin:-4px 0 8px">كلما انخفض الرقم اقتربت من الفشل العضلي</div>
+      <div id="cRir"></div>
+    </div>
+    <div class="card pad0">
+      <div style="padding:14px 14px 4px"><div class="ttl"><h2>توزيع المجموعات حسب التكرارات</h2></div>
+        <div class="sub">آخر 4 أسابيع</div></div>
+      <table id="repTbl"><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- ================= PROGRESS ================= -->
+  <section class="tab" id="tab-progress">
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div class="chead"><h3>وزن الجسم</h3><button class="btn sm" data-tv="cWeight">جدول</button></div>
+      <div id="cWeight"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>القياسات</h3>
+        <select id="mPick" style="width:auto;flex:none;padding:5px 8px;font-size:13px"></select>
+        <button class="btn sm" data-tv="cMeas">جدول</button></div>
+      <div id="cMeas"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>تقدم التمرين</h3><button class="btn sm" data-tv="cEx">جدول</button></div>
+      <select id="exPick" style="margin-bottom:10px"></select>
+      <div id="cEx"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>الحصص المكتملة أسبوعيًا</h3><button class="btn sm" data-tv="cAdh">جدول</button></div>
+      <div class="sub" style="margin:-4px 0 8px" id="adhSub"></div>
+      <div id="cAdh"></div>
+    </div>
+    <div class="card pad0">
+      <div style="padding:14px 14px 10px"><div class="ttl"><h2>سجل الحصص</h2></div></div>
+      <div id="sHost"></div>
+    </div>
+    <div class="card">
+      <div class="ttl"><h2>نسخة احتياطية</h2></div>
+      <div class="sub" style="margin-bottom:10px">انسخ بياناتك كنص واحفظه عندك، أو الصق نسخة سابقة لاستعادتها.</div>
+      <div class="wrap">
+        <button class="btn sm" id="copyBtn">نسخ كل البيانات</button>
+        <button class="btn sm" id="impBtn">استعادة من نص</button>
+      </div>
+      <textarea id="impBox" rows="4" style="margin-top:10px;display:none" placeholder="الصق النص هنا ثم اضغط «تأكيد الاستعادة»"></textarea>
+      <button class="btn sm" id="impGo" style="margin-top:8px;display:none">تأكيد الاستعادة</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-tab="today" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.5 7v10M17.5 7v10M4 9.5v5M20 9.5v5M6.5 12h11"/></svg>
+    اليوم</button>
+  <button data-tab="plan" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 4.5v-2M16 4.5v-2M8 13h3M8 16.5h6"/></svg>
+    الجدول</button>
+  <button data-tab="measure" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 12a8.5 8.5 0 0 1 17 0z"/><path d="M12 12l4-3.5M3.5 12h17"/></svg>
+    القياسات</button>
+  <button data-tab="load" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg>
+    الحمل</button>
+  <button data-tab="progress" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16"/><path d="M7.5 15l3.5-4.5 3 2.5 4.5-6"/></svg>
+    التقدم</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   1. EXERCISE LIBRARY
+   ============================================================ */
+const G = {chest:"صدر",back:"ظهر",shoulders:"أكتاف",biceps:"بايسبس",triceps:"ترايسبس",
+  quads:"فخذ أمامي",hamstrings:"فخذ خلفي",glutes:"أرداف",calves:"سمانة",traps:"ترابيس",core:"جذع"};
+
+const E = {
+  bb_bench:{en:"Barbell Bench Press",ar:"بنش بريس بالبار",g:"chest",comp:1},
+  inc_db_press:{en:"Incline Dumbbell Press",ar:"بنش مائل دمبل",g:"chest"},
+  inc_bb_press:{en:"Incline Barbell Press",ar:"بنش مائل بالبار",g:"chest",comp:1},
+  smith_inc:{en:"Incline Press (Smith)",ar:"بنش مائل سميث",g:"chest",comp:1},
+  db_press:{en:"Flat Dumbbell Press",ar:"بنش مستوٍ دمبل",g:"chest"},
+  chest_fly:{en:"Chest Fly",ar:"تفتيح صدر",g:"chest"},
+  cable_cross:{en:"Cable Crossover",ar:"تقاطع كابل",g:"chest"},
+  dips:{en:"Dips",ar:"متوازي",g:"chest",comp:1},
+  pushup:{en:"Push-Up",ar:"ضغط أرضي",g:"chest"},
+  machine_press:{en:"Chest Press Machine",ar:"ضغط صدر جهاز",g:"chest"},
+
+  wide_pulldown:{en:"Wide-Grip Lat Pulldown",ar:"سحب أمامي قبضة واسعة",g:"back",comp:1},
+  close_pulldown:{en:"Close-Grip Lat Pulldown",ar:"سحب قبضة ضيقة",g:"back",comp:1},
+  pullup:{en:"Pull-Up / Chin-Up",ar:"عقلة",g:"back",comp:1},
+  tbar_row:{en:"T-Bar Row",ar:"تجديف T-Bar",g:"back",comp:1},
+  bb_row:{en:"Barbell Row",ar:"تجديف بالبار",g:"back",comp:1},
+  cs_row:{en:"Chest-Supported Row",ar:"تجديف بدعم الصدر",g:"back"},
+  one_arm_row:{en:"One-Arm Row",ar:"تجديف بذراع واحدة",g:"back"},
+  machine_row:{en:"Machine Row",ar:"تجديف جهاز",g:"back"},
+  sa_pulldown:{en:"Straight-Arm Pulldown",ar:"سحب بذراع مستقيمة",g:"back"},
+  sa_pulldown1:{en:"Single-Arm Pulldown",ar:"سحب بذراع واحدة",g:"back"},
+  pullover:{en:"Dumbbell Pullover",ar:"بولوفر دمبل",g:"back"},
+  back_ext:{en:"Back Extension",ar:"تمديد الظهر",g:"back"},
+
+  ohp:{en:"Overhead Press",ar:"ضغط كتف بالبار",g:"shoulders",comp:1},
+  db_sh_press:{en:"Dumbbell Shoulder Press",ar:"ضغط كتف دمبل",g:"shoulders"},
+  arnold:{en:"Arnold Press",ar:"ضغط أرنولد",g:"shoulders"},
+  db_lat_raise:{en:"Dumbbell Lateral Raise",ar:"رفرفة جانبي دمبل",g:"shoulders"},
+  cable_lat_raise:{en:"Cable Lateral Raise",ar:"رفرفة كابل",g:"shoulders"},
+  rear_fly:{en:"Rear Delt Fly",ar:"رفرفة خلفية",g:"shoulders"},
+  face_pull:{en:"Face Pull",ar:"سحب للوجه",g:"shoulders"},
+  front_raise:{en:"Front Raise",ar:"رفرفة أمامي",g:"shoulders"},
+
+  bb_curl:{en:"Barbell Curl",ar:"بايسبس بالبار",g:"biceps"},
+  db_curl:{en:"Dumbbell Curl",ar:"بايسبس دمبل",g:"biceps"},
+  hammer_curl:{en:"Hammer Curl",ar:"بايسبس مطرقة",g:"biceps"},
+  incline_curl:{en:"Incline Dumbbell Curl",ar:"بايسبس مائل دمبل",g:"biceps"},
+  preacher:{en:"Preacher Curl",ar:"بايسبس بريتشر",g:"biceps"},
+  cable_curl:{en:"Cable Curl",ar:"بايسبس كابل",g:"biceps"},
+  conc_curl:{en:"Concentration Curl",ar:"بايسبس تركيز",g:"biceps"},
+
+  pushdown:{en:"Cable Pushdown",ar:"ترايسبس كابل",g:"triceps"},
+  oh_tri_ext:{en:"Overhead Triceps Extension",ar:"تمديد ترايسبس علوي",g:"triceps"},
+  skull:{en:"Skull Crusher",ar:"تمديد ترايسبس مستلقٍ",g:"triceps"},
+  tri_kick:{en:"Triceps Kickback",ar:"ترايسبس كيك باك",g:"triceps"},
+  close_bench:{en:"Close-Grip Bench Press",ar:"بنش قبضة ضيقة",g:"triceps",comp:1},
+  dip_machine:{en:"Triceps Dip Machine",ar:"ترايسبس جهاز",g:"triceps"},
+
+  squat:{en:"Back Squat",ar:"سكوات خلفي",g:"quads",comp:1},
+  front_squat:{en:"Front Squat",ar:"سكوات أمامي",g:"quads",comp:1},
+  hack_squat:{en:"Hack Squat",ar:"هاك سكوات",g:"quads",comp:1},
+  leg_press:{en:"Leg Press",ar:"دفع الأرجل",g:"quads",comp:1},
+  leg_ext:{en:"Leg Extension",ar:"تمديد الساق",g:"quads"},
+  bulgarian:{en:"Bulgarian Split Squat",ar:"سكوات بلغاري",g:"quads",each:1},
+  walk_lunge:{en:"Walking Lunges",ar:"لانجز متحركة",g:"quads",each:1},
+  goblet:{en:"Goblet Squat",ar:"سكوات غوبلت",g:"quads"},
+
+  deadlift:{en:"Deadlift",ar:"رفعة ميتة",g:"hamstrings",comp:1},
+  rdl:{en:"Romanian Deadlift",ar:"رفعة رومانية",g:"hamstrings",comp:1},
+  leg_curl:{en:"Leg Curl",ar:"ثني الساق",g:"hamstrings"},
+  goodmorning:{en:"Good Morning",ar:"غود مورنينغ",g:"hamstrings"},
+  nordic:{en:"Nordic Curl",ar:"نورديك كيرل",g:"hamstrings"},
+
+  hip_thrust:{en:"Hip Thrust",ar:"دفع الحوض",g:"glutes"},
+  glute_bridge:{en:"Glute Bridge",ar:"جسر الأرداف",g:"glutes"},
+  abduction:{en:"Hip Abduction",ar:"تبعيد الورك",g:"glutes"},
+  cable_kick:{en:"Cable Glute Kickback",ar:"ركل خلفي كابل",g:"glutes"},
+
+  calf_stand:{en:"Standing Calf Raise",ar:"سمانة واقف",g:"calves"},
+  calf_seat:{en:"Seated Calf Raise",ar:"سمانة جالس",g:"calves"},
+  calf_press:{en:"Calf Press",ar:"سمانة على جهاز الدفع",g:"calves"},
+
+  shrug:{en:"Shrug",ar:"رفع الأكتاف (ترابيس)",g:"traps"},
+  upright_row:{en:"Upright Row",ar:"تجديف عمودي",g:"traps"},
+
+  plank:{en:"Plank",ar:"بلانك",g:"core",unit:"sec"},
+  side_plank:{en:"Side Plank",ar:"بلانك جانبي",g:"core",unit:"sec"},
+  copenhagen:{en:"Copenhagen Plank",ar:"بلانك كوبنهاجن",g:"core",unit:"sec"},
+  hang_raise:{en:"Hanging Leg Raise",ar:"رفع الأرجل معلقًا",g:"core"},
+  cable_crunch:{en:"Cable Crunch",ar:"كرنش كابل",g:"core"},
+  ab_wheel:{en:"Ab Wheel Rollout",ar:"عجلة البطن",g:"core"}
+};
+
+/* ============================================================
+   2. STARTER TEMPLATES
+   ============================================================ */
+const TPL = {
+  ppl_ab: {
+    name:"دفع/سحب/أرجل A·B + كامل الجسم",
+    desc:"4 أيام أسبوعيًا مع تناوب نسختين (A/B) كل أسبوع، ويوم كامل الجسم منخفض الحجم.",
+    weekStart:6,
+    notes:"• الراحة بين المجموعات 2–3 دقائق\n• التمارين المركبة: المجموعة الأولى قريبة من الفشل\n• الأرجل: الاقتراب من الفشل دون الوصول إليه\n• Full Body: مجموعة واحدة لكل تمرين، RIR 2–3\n• لا تصل للفشل في الرفعة الميتة\n• ارفع الوزن عند بلوغ الحد الأعلى للتكرارات بتقنية سليمة",
+    workouts:{
+      pushA:{n:"Push A",ar:"دفع A",x:[["bb_bench",2,"6–10"],["inc_db_press",2,"8–12"],["ohp",2,"6–10"],["db_lat_raise",2,"10–15"],["pushdown",2,"10–15"],["leg_ext",2,"10–15"]]},
+      pushB:{n:"Push B",ar:"دفع B",x:[["inc_bb_press",2,"6–10"],["chest_fly",2,"8–12"],["db_sh_press",1,"8–12"],["cable_lat_raise",1,"10–15"],["oh_tri_ext",2,"8–12"],["hip_thrust",2,"8–12"]]},
+      pullA:{n:"Pull A",ar:"سحب A",x:[["wide_pulldown",2,"6–10"],["tbar_row",2,"6–10"],["cs_row",2,"8–12"],["shrug",2,"10–15"],["bb_curl",2,"6–10"],["hammer_curl",2,"10–15"],["leg_curl",2,"10–15"]]},
+      pullB:{n:"Pull B",ar:"سحب B",x:[["close_pulldown",2,"8–12"],["one_arm_row",2,"8–12"],["sa_pulldown",2,"10–15"],["face_pull",2,"12–15"],["incline_curl",2,"8–12"],["hammer_curl",2,"10–15"],["leg_curl",2,"10–15"]]},
+      legsA:{n:"Legs A",ar:"أرجل A",x:[["squat",2,"6–10"],["rdl",2,"8–10"],["bulgarian",2,"8–12"],["calf_stand",2,"10–15"],["copenhagen",2,"20–40"]]},
+      legsB:{n:"Legs B",ar:"أرجل B",x:[["leg_press",2,"8–12"],["walk_lunge",2,"10–12"],["leg_ext",2,"12–15"],["calf_seat",2,"10–15"],["back_ext",1,"8–12"]]},
+      fullA:{n:"Full Body A",ar:"كامل الجسم A",x:[["leg_press",1,"8–12"],["smith_inc",1,"8–12"],["sa_pulldown1",1,"8–12"],["cable_lat_raise",1,"12–15"],["preacher",1,"8–12"],["oh_tri_ext",1,"10–12"]]},
+      fullB:{n:"Full Body B",ar:"كامل الجسم B",x:[["deadlift",1,"6–8"],["chest_fly",1,"10–15"],["tbar_row",1,"8–12"],["db_sh_press",1,"8–12"],["incline_curl",1,"10–12"],["tri_kick",1,"10–15"]]}
+    },
+    schedule:{6:["pushA","pushB"],0:["pullA","pullB"],1:[],2:["legsA","legsB"],3:[],4:["fullA","fullB"],5:[]}
+  },
+  ppl6: {
+    name:"دفع / سحب / أرجل",
+    desc:"6 أيام أسبوعيًا، كل نمط مرتين في الأسبوع، ويوم راحة واحد.",
+    weekStart:6,
+    notes:"• الراحة بين المجموعات 2–3 دقائق\n• زد الوزن عند بلوغ الحد الأعلى للتكرارات",
+    workouts:{
+      push:{n:"Push",ar:"دفع",x:[["bb_bench",3,"6–10"],["inc_db_press",3,"8–12"],["ohp",3,"8–12"],["db_lat_raise",3,"12–15"],["pushdown",3,"10–15"],["oh_tri_ext",2,"10–15"]]},
+      pull:{n:"Pull",ar:"سحب",x:[["wide_pulldown",3,"6–10"],["cs_row",3,"8–12"],["one_arm_row",3,"10–12"],["face_pull",3,"12–15"],["bb_curl",3,"8–12"],["hammer_curl",2,"10–15"]]},
+      legs:{n:"Legs",ar:"أرجل",x:[["squat",3,"5–8"],["rdl",3,"8–10"],["leg_press",3,"10–12"],["leg_curl",3,"10–15"],["calf_stand",4,"10–15"]]}
+    },
+    schedule:{6:["push"],0:["pull"],1:["legs"],2:[],3:["push"],4:["pull"],5:["legs"]}
+  },
+  ul4: {
+    name:"علوي / سفلي",
+    desc:"4 أيام أسبوعيًا، تقسيمة كلاسيكية متوازنة ومناسبة للمبتدئ والمتوسط.",
+    weekStart:6,
+    notes:"• الراحة بين المجموعات 2–3 دقائق\n• سجّل RIR في كل مجموعة لمتابعة الجهد",
+    workouts:{
+      upper:{n:"Upper",ar:"علوي",x:[["bb_bench",3,"6–10"],["wide_pulldown",3,"8–12"],["db_sh_press",3,"8–12"],["cs_row",3,"10–12"],["bb_curl",2,"10–12"],["pushdown",2,"10–15"]]},
+      lower:{n:"Lower",ar:"سفلي",x:[["squat",3,"6–10"],["rdl",3,"8–10"],["leg_press",3,"10–12"],["leg_curl",3,"10–15"],["calf_stand",3,"12–15"],["plank",2,"30–60"]]}
+    },
+    schedule:{6:["upper"],0:["lower"],1:[],2:["upper"],3:[],4:["lower"],5:[]}
+  },
+  fb3: {
+    name:"كامل الجسم",
+    desc:"3 أيام أسبوعيًا، الأنسب للبداية أو لوقت محدود.",
+    weekStart:6,
+    notes:"• الراحة بين المجموعات 2–3 دقائق\n• ابدأ بأوزان تتقنها واصعد تدريجيًا",
+    workouts:{
+      fbA:{n:"Full Body A",ar:"كامل الجسم A",x:[["squat",3,"6–10"],["bb_bench",3,"6–10"],["wide_pulldown",3,"8–12"],["db_lat_raise",2,"12–15"],["calf_stand",2,"12–15"]]},
+      fbB:{n:"Full Body B",ar:"كامل الجسم B",x:[["deadlift",3,"5–8"],["ohp",3,"6–10"],["cs_row",3,"8–12"],["leg_curl",2,"10–15"],["bb_curl",2,"10–12"]]},
+      fbC:{n:"Full Body C",ar:"كامل الجسم C",x:[["leg_press",3,"8–12"],["inc_db_press",3,"8–12"],["one_arm_row",3,"10–12"],["pushdown",2,"10–15"],["hang_raise",2,"10–15"]]}
+    },
+    schedule:{6:["fbA"],0:[],1:["fbB"],2:[],3:["fbC"],4:[],5:[]}
+  },
+  empty: {
+    name:"برنامجي",
+    desc:"ابدأ بصفحة بيضاء: أنشئ تمارينك ووزّعها على أيام الأسبوع بنفسك.",
+    weekStart:6, notes:"",
+    workouts:{}, schedule:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]}
+  }
+};
+
+const DAY_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const MFIELDS = [["chest","الصدر"],["shoulders","الكتفين"],["arm","العضد"],
+  ["waist","الخصر"],["hips","الأرداف"],["thigh","الفخذ"],["calf","السمانة"],["neck","الرقبة"]];
+const RESTS = [60,90,120,150,180,240];
+
+/* ============================================================
+   3. STATE
+   ============================================================ */
+const LS = "wtrack_v1";
+let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}};
+let DB = null, dirty = new Set(), flushT = null;
+
+const now = () => Date.now();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const two = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
+const parse = s => { const p=String(s||"").split("-"); return new Date(+p[0],+p[1]-1,+p[2]); };
+const today = () => iso(new Date());
+const dm = s => { const d=parse(s); return two(d.getDate())+"/"+two(d.getMonth()+1); };
+function num(v){ const n=parseFloat(String(v).replace(",",".")); return isFinite(n)?n:null; }
+function round(n,d){ const f=Math.pow(10,d||0); return Math.round(n*f)/f; }
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const L = s => `<bdi dir="ltr" style="white-space:nowrap">${s}</bdi>`;
+const R = s => esc(s).replace(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/g, (m,a,b)=>L(a+"–"+b));
+
+function PG(){ return S.program; }
+function WO(){ return (S.program && S.program.workouts) || {}; }
+function EX(id){ return E[id] || (S.customEx && S.customEx[id]) || {en:id, ar:"", g:"chest"}; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function touchProgram(){ saveLS(); queue("meta/program"); }
+
+function loadLS(){
+  try{
+    const raw = localStorage.getItem(LS);
+    if(raw){ const o = JSON.parse(raw);
+      if(o && typeof o==="object"){
+        S.log=o.log||{}; S.measure=o.measure||{};
+        S.settings=Object.assign({start:null,rest:150},o.settings||{});
+        S.program=o.program||null; S.customEx=o.customEx||{};
+      } }
+  }catch(e){}
+}
+function saveLS(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+
+function setSync(kind){
+  const el = document.getElementById("sync");
+  const map = {local:"محفوظ على الجهاز", sync:"جاري المزامنة…", ok:"محفوظ ومُزامَن", off:"غير متصل — محفوظ محليًا"};
+  el.textContent = map[kind]||map.local;
+  el.style.color = kind==="ok" ? "var(--good)" : "var(--ink-2)";
+}
+function snapRows(snap){
+  const out=[]; if(!snap) return out;
+  const val = d => (d && typeof d.data==="function") ? d.data() : (d && d.data && typeof d.data==="object" ? d.data : d);
+  const add = (id,d) => { const v=val(d); if(v && typeof v==="object") out.push(Object.assign({},v,{__id:(v.id||id)})); };
+  if(Array.isArray(snap)) { snap.forEach(d=>add(d&&d.id,d)); return out; }
+  if(Array.isArray(snap.docs)){ snap.docs.forEach(d=>add(d&&d.id,d)); return out; }
+  if(snap.docs && typeof snap.docs==="object"){ Object.keys(snap.docs).forEach(k=>add(k,snap.docs[k])); return out; }
+  if(typeof snap==="object"){ Object.keys(snap).forEach(k=>{ const v=snap[k]; if(v&&typeof v==="object") add(k,v); }); }
+  return out;
+}
+function mergeIn(bucket, rows){
+  let changed=false;
+  rows.forEach(r=>{
+    const id = r.__id || r.id; if(!id) return;
+    const cur = bucket[id];
+    if(!cur || (r.updatedAt||0) > (cur.updatedAt||0)){ delete r.__id; bucket[id]=r; changed=true; }
+  });
+  return changed;
+}
+async function initDB(){
+  let c = null;
+  try{ c = (window.claude && claude.use) ? await claude.use("db") : null; }catch(e){ c=null; }
+  if(!c){ setSync("local"); return; }
+  DB = c; setSync("sync");
+  const safe = async fn => { try{ return await fn(); }catch(e){ return null; } };
+  try{
+    const [l,m,s,pr] = await Promise.all([
+      safe(()=>DB.collection("log").get()), safe(()=>DB.collection("measure").get()),
+      safe(()=>DB.doc("meta/settings").get()), safe(()=>DB.doc("meta/program").get())
+    ]);
+    if(l===null && m===null && s===null && pr===null) throw new Error("db unreachable");
+    let ch = mergeIn(S.log, snapRows(l)) || mergeIn(S.measure, snapRows(m));
+    const sv = snapRows(s?[s]:[])[0];
+    if(sv && sv.settings && !S.settings.start){ S.settings = Object.assign(S.settings, sv.settings); ch=true; }
+    const pv = snapRows(pr?[pr]:[])[0];
+    if(pv && pv.program && !S.program){ S.program = pv.program; S.customEx = pv.customEx||{}; ch=true; }
+    if(ch){ saveLS(); boot2(); }
+    setSync("ok");
+  }catch(e){ setSync("local"); return; }
+  Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
+  Object.keys(S.measure).forEach(k=>dirty.add("measure/"+k));
+  dirty.add("meta/settings"); if(S.program) dirty.add("meta/program");
+  flush();
+}
+function queue(path){ dirty.add(path); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
+async function flush(){
+  if(!DB || !dirty.size) return;
+  const list = Array.from(dirty); dirty.clear();
+  for(const p of list){
+    try{
+      if(p === "meta/settings"){ await DB.doc(p).set({settings:S.settings, updatedAt:now()}); continue; }
+      if(p === "meta/program"){ await DB.doc(p).set({program:S.program, customEx:S.customEx, updatedAt:now()}); continue; }
+      const parts = p.split("/"), rec = (parts[0]==="log"?S.log:S.measure)[parts[1]];
+      if(rec) await DB.doc(p).set(rec); else await DB.doc(p).delete().catch(()=>{});
+    }catch(e){ dirty.add(p); }
+  }
+  setSync(dirty.size ? "off" : "ok");
+}
+
+/* ============================================================
+   4. SCHEDULE / ROTATION
+   ============================================================ */
+function wsDay(){ const d = PG() ? PG().weekStart : 6; return (d==null?6:d); }
+function weekStart(d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = (x.getDay() - wsDay() + 7) % 7;
+  x.setDate(x.getDate() - diff); return x;
+}
+function defaultStart(){ return iso(weekStart(new Date())); }
+function startDateV(){ return S.settings.start || defaultStart(); }
+function weekIndex(dateStr){
+  return Math.round((weekStart(parse(dateStr)) - weekStart(parse(startDateV())))/604800000);
+}
+function slotFor(dateStr){
+  const p = PG(); if(!p) return [];
+  const list = (p.schedule && p.schedule[parse(dateStr).getDay()]) || [];
+  return list.filter(k=>p.workouts[k]);
+}
+function plannedKey(dateStr){
+  const list = slotFor(dateStr); if(!list.length) return null;
+  if(list.length===1) return list[0];
+  const i = weekIndex(dateStr);
+  return list[((i % list.length) + list.length) % list.length];
+}
+function nextSession(fromDate){
+  for(let i=1;i<=7;i++){
+    const d = parse(fromDate); d.setDate(d.getDate()+i);
+    const s = iso(d), k = plannedKey(s);
+    if(k) return {date:s, key:k, dow:d.getDay()};
+  }
+  return null;
+}
+/* a new program starts on the week of its first scheduled session */
+function startForNew(){
+  const t = today();
+  if(slotFor(t).length) return iso(weekStart(parse(t)));
+  const nx = nextSession(t);
+  return iso(weekStart(parse(nx ? nx.date : t)));
+}
+function daysPerWeek(){
+  const p = PG(); if(!p) return 0;
+  return [0,1,2,3,4,5,6].filter(d=>(p.schedule[d]||[]).some(k=>p.workouts[k])).length;
+}
+
+/* ============================================================
+   5. TODAY
+   ============================================================ */
+let draft = {}, curDate = today(), curKey = null;
+
+function sessionFor(dateStr, key){
+  return Object.values(S.log).find(s=>!s.deleted && s.date===dateStr && s.day===key) || null;
+}
+function lastFor(exId, beforeDate, excludeId){
+  const all = Object.values(S.log).filter(s=>!s.deleted && s.id!==excludeId &&
+    s.date <= beforeDate && (s.sets||[]).some(t=>t.ex===exId));
+  all.sort((a,b)=> a.date<b.date?1:a.date>b.date?-1:0);
+  for(const s of all){ const sets = s.sets.filter(t=>t.ex===exId); if(sets.length) return {date:s.date, sets}; }
+  return null;
+}
+function buildDayPicker(){
+  const sel = document.getElementById("pickDay"), keep = sel.value;
+  const ws = WO();
+  sel.innerHTML = `<option value="">— راحة / بدون تمرين —</option>` +
+    Object.keys(ws).map(k=>`<option value="${k}">${esc(ws[k].n)}${ws[k].ar?" — "+esc(ws[k].ar):""}</option>`).join("");
+  if(keep && ws[keep]) sel.value = keep;
+}
+
+function renderToday(){
+  const d = parse(curDate);
+  document.getElementById("tDate").textContent = DAY_AR[d.getDay()] + " · " + dm(curDate);
+  document.getElementById("logDate").value = curDate;
+
+  const planned = plannedKey(curDate);
+  if(curKey === null) curKey = sessionFor(curDate, planned) ? planned : (planned || "");
+  if(curKey && !WO()[curKey]) curKey = "";
+  document.getElementById("pickDay").value = curKey || "";
+
+  const wk = weekIndex(curDate), slot = slotFor(curDate);
+  document.getElementById("tWeek").textContent =
+    (wk>=0 ? `الأسبوع ${wk+1}` : "قبل البداية") + (slot.length>1 && curKey ? ` · ${slot.indexOf(curKey)+1}/${slot.length}` : "");
+
+  const w = WO()[curKey];
+  document.getElementById("tTitle").textContent = w ? (w.n + (w.ar?` — ${w.ar}`:"")) : "يوم راحة";
+  document.getElementById("tSub").innerHTML = w
+    ? `${w.x.length} تمارين · ${w.x.reduce((a,b)=>a+b[1],0)} مجموعة`
+    : "لا تمرين مجدول لهذا اليوم. يمكنك اختيار تمرين من القائمة لتسجيله يدويًا.";
+
+  const host = document.getElementById("exHost");
+  if(!w){
+    const nx = nextSession(curDate), nw = nx ? WO()[nx.key] : null;
+    host.innerHTML = nw
+      ? `<div style="padding:14px">
+           <div class="hint" style="margin-bottom:6px">التمرين القادم</div>
+           <div style="font-weight:600;font-size:16px">${esc(nw.n)}${nw.ar?" — "+esc(nw.ar):""}</div>
+           <div class="sub">${DAY_AR[nx.dow]} ${L(dm(nx.date))}</div>
+           <div class="wrap" style="margin-top:10px">${nw.x.map(([id])=>
+             `<span class="tag">${esc(EX(id).en)}</span>`).join("")}</div></div>`
+      : `<div style="padding:18px 14px"><div class="empty">لا تمارين مجدولة بعد — افتح تبويب «الجدول» وأضف تمارينك.</div></div>`;
+    document.getElementById("saveBtn").disabled = true;
+    document.getElementById("saveHint").textContent = ""; return;
+  }
+  document.getElementById("saveBtn").disabled = false;
+
+  const existing = sessionFor(curDate, curKey);
+  draft = {};
+  if(existing){
+    (existing.sets||[]).forEach(t=>{ draft[t.ex+"_"+t.i] = {w:t.w,reps:t.reps,rir:t.rir,done:1}; });
+    document.getElementById("note").value = existing.note||"";
+    document.getElementById("saveBtn").textContent = "تحديث الحصة";
+    document.getElementById("saveHint").textContent = "هذه الحصة محفوظة بالفعل لهذا التاريخ.";
+  } else {
+    document.getElementById("note").value = "";
+    document.getElementById("saveBtn").textContent = "حفظ الحصة";
+    document.getElementById("saveHint").textContent = "";
+  }
+
+  const prevMap = {};
+  host.innerHTML = w.x.map(([id,sets,reps])=>{
+    const e = EX(id), isSec = e.unit==="sec";
+    const prev = lastFor(id, curDate, existing?existing.id:null);
+    const prevTxt = prev
+      ? `آخر مرة ${L(dm(prev.date))}: ` + prev.sets.map(t=> L(
+          isSec ? `${t.reps??"—"} sec` : `${t.w??"—"}kg × ${t.reps??"—"}${t.rir!=null?` · RIR ${t.rir}`:""}`
+        )).join(" &nbsp;·&nbsp; ")
+      : "لا سجل سابق لهذا التمرين";
+    let rows = "";
+    for(let i=0;i<sets;i++){
+      const k = id+"_"+i, vv = draft[k]||{};
+      rows += `<div class="setrow" data-k="${k}">
+        <div class="n">${i+1}</div>
+        ${isSec
+          ? `<input class="f" data-f="reps" style="grid-column:span 3" type="number" inputmode="numeric" placeholder="ثانية" value="${vv.reps??""}">`
+          : `<input class="f" data-f="w" type="number" step="0.5" inputmode="decimal" placeholder="كغ" value="${vv.w??""}">
+             <input class="f" data-f="reps" type="number" inputmode="numeric" placeholder="تكرار" value="${vv.reps??""}">
+             <input class="f" data-f="rir" type="number" inputmode="numeric" placeholder="RIR" value="${vv.rir??""}">`}
+        <button class="tick" data-k="${k}" aria-pressed="${vv.done?"true":"false"}" aria-label="تمت">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+        </button></div>`;
+    }
+    if(prev) prevMap[id] = prev.sets;
+    return `<div class="ex">
+      <div class="en">${esc(e.en)}</div>${e.ar?`<div class="ar">${esc(e.ar)}</div>`:""}
+      <div class="meta"><span class="tag g">${G[e.g]||e.g}</span>
+        <span class="tag">${L(sets+" × "+reps)}${isSec?" ثانية":""}</span>
+        ${e.comp?`<span class="tag">مركب</span>`:""}${e.each?`<span class="tag">لكل رجل</span>`:""}</div>
+      <div class="last">${prevTxt}
+        ${prev?`<button class="btn sm" data-fill="${id}" style="padding:2px 8px;font-size:11.5px;margin-inline-start:6px">املأ</button>`:""}</div>
+      <div class="hdrow">${isSec?`<span></span><span style="grid-column:span 3">الزمن (ثانية)</span><span></span>`
+        :`<span></span><span>الوزن</span><span>التكرارات</span><span>RIR</span><span></span>`}</div>
+      ${rows}</div>`;
+  }).join("");
+
+  host.querySelectorAll(".f").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const k = inp.closest(".setrow").dataset.k;
+      draft[k] = draft[k] || {};
+      draft[k][inp.dataset.f] = inp.value==="" ? null : num(inp.value);
+    });
+  });
+  host.querySelectorAll(".tick").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const k=b.dataset.k, on = b.getAttribute("aria-pressed")==="true";
+      b.setAttribute("aria-pressed", on?"false":"true");
+      draft[k]=draft[k]||{}; draft[k].done = on?0:1;
+      if(!on) startTimer(S.settings.rest||150);
+    });
+  });
+  host.querySelectorAll("[data-fill]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const id = b.dataset.fill;
+      (prevMap[id]||[]).forEach(t=>{
+        const row = host.querySelector(`.setrow[data-k="${id}_${t.i}"]`); if(!row) return;
+        row.querySelectorAll(".f").forEach(inp=>{
+          const val = t[inp.dataset.f];
+          if(val!=null){ inp.value=val; draft[id+"_"+t.i]=draft[id+"_"+t.i]||{}; draft[id+"_"+t.i][inp.dataset.f]=val; }
+        });
+      });
+      toast("تم ملء قيم آخر مرة — عدّلها حسب أدائك اليوم");
+    });
+  });
+}
+
+function saveSession(){
+  const w = WO()[curKey]; if(!w) return;
+  const sets = [];
+  w.x.forEach(([id,n])=>{
+    for(let i=0;i<n;i++){
+      const vv = draft[id+"_"+i]; if(!vv) continue;
+      if(vv.w==null && vv.reps==null && !vv.done) continue;
+      sets.push({ex:id, i, w:vv.w??null, reps:vv.reps??null, rir:vv.rir??null});
+    }
+  });
+  if(!sets.length){ toast("أدخل وزنًا أو تكرارات أولًا"); return; }
+  const prev = sessionFor(curDate, curKey);
+  const id = prev ? prev.id : uid();
+  S.log[id] = {id, date:curDate, day:curKey, dayName:w.n, sets,
+    note:document.getElementById("note").value.trim(), updatedAt:now()};
+  saveLS(); queue("log/"+id); renderAll();
+  toast(prev ? "تم تحديث الحصة" : "تم حفظ الحصة ✓");
+}
+
+let tLeft=0, tInt=null;
+function paint(){ const m=Math.floor(Math.max(tLeft,0)/60), s=Math.max(tLeft,0)%60;
+  document.getElementById("tClock").textContent = m+":"+two(s); }
+function startTimer(sec){
+  tLeft = sec; document.getElementById("timer").classList.add("run"); paint();
+  clearInterval(tInt);
+  tInt = setInterval(()=>{ tLeft--; paint();
+    if(tLeft<=0){ clearInterval(tInt); document.getElementById("timer").classList.remove("run");
+      beep(); toast("انتهت الراحة — ابدأ المجموعة"); } },1000);
+}
+function beep(){
+  try{
+    const C = window.AudioContext||window.webkitAudioContext; if(!C) return;
+    const a = new C(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(.0001,a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.5);
+    o.start(); o.stop(a.currentTime+.52);
+  }catch(e){}
+}
+function buildTimerBtns(){
+  const base = S.settings.rest||150;
+  const opts = Array.from(new Set([base, 60, 120, 180])).slice(0,4).sort((a,b)=>a-b);
+  document.getElementById("timerBtns").innerHTML =
+    opts.map(s=>`<button class="btn sm" data-sec="${s}">${Math.floor(s/60)}:${two(s%60)}</button>`).join("") +
+    `<button class="btn sm" id="tStop">إيقاف</button>`;
+  document.querySelectorAll("#timerBtns [data-sec]").forEach(b=>
+    b.addEventListener("click", ()=>startTimer(+b.dataset.sec)));
+  document.getElementById("tStop").addEventListener("click", ()=>{
+    clearInterval(tInt); tLeft=0; paint(); document.getElementById("timer").classList.remove("run"); });
+}
+
+/* ============================================================
+   6. PLAN — schedule editor + workout editor
+   ============================================================ */
+let openDay = null, editKey = null;
+
+function renderPlan(){
+  const p = PG(); if(!p) return;
+  document.getElementById("progName").textContent = p.name || "البرنامج";
+  document.getElementById("progMeta").textContent =
+    `${Object.keys(p.workouts).length} تمارين · ${daysPerWeek()} أيام في الأسبوع`;
+  document.getElementById("progNotes").value = p.notes||"";
+
+  /* weekday rows, ordered from the chosen week start */
+  const order = []; for(let i=0;i<7;i++) order.push((wsDay()+i)%7);
+  document.getElementById("schedHost").innerHTML = order.map(dow=>{
+    const list = (p.schedule[dow]||[]).filter(k=>p.workouts[k]);
+    const val = list.length ? list.map(k=>esc(p.workouts[k].n)).join(" ⇄ ") : "راحة";
+    const open = openDay===dow;
+    return `<div class="drow">
+      <div class="dhead"><b>${DAY_AR[dow]}</b>
+        <span class="val" style="${list.length?"":"color:var(--muted)"}">${val}</span>
+        <button class="btn sm" data-day="${dow}">${open?"تم":"تعديل"}</button></div>
+      ${open ? `<div class="pick">${Object.keys(p.workouts).map(k=>{
+          const i = list.indexOf(k);
+          return `<button class="pk${i>=0?" sel":""}" data-day="${dow}" data-wo="${k}">${esc(p.workouts[k].n)}${i>=0&&list.length>1?` ${i+1}`:""}</button>`;
+        }).join("") || `<span class="hint">أنشئ تمرينًا أولًا من قسم «التمارين».</span>`}
+        ${list.length?`<button class="pk" data-day="${dow}" data-wo="__clear">راحة</button>`:""}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll("#schedHost [data-day][data-wo]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const dow = +b.dataset.day, wo = b.dataset.wo;
+      const q = clone(p); const list = (q.schedule[dow]||[]).filter(k=>q.workouts[k]);
+      if(wo==="__clear") q.schedule[dow] = [];
+      else { const i = list.indexOf(wo); if(i>=0) list.splice(i,1); else list.push(wo); q.schedule[dow]=list; }
+      S.program = q; touchProgram(); curKey=null; renderAll();
+    });
+  });
+  document.querySelectorAll("#schedHost .dhead [data-day]").forEach(b=>{
+    b.addEventListener("click", ()=>{ const d=+b.dataset.day; openDay = (openDay===d?null:d); renderPlan(); });
+  });
+
+  renderEditor();
+
+  const wsSel = document.getElementById("wsDay");
+  wsSel.innerHTML = DAY_AR.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+  wsSel.value = String(wsDay());
+  const rSel = document.getElementById("restSec");
+  rSel.innerHTML = RESTS.map(s=>`<option value="${s}">${Math.floor(s/60)}:${two(s%60)} دقيقة</option>`).join("");
+  rSel.value = String(S.settings.rest||150);  document.getElementById("startDate").value = startDateV();
+  document.getElementById("adhSub").textContent = `الهدف ${daysPerWeek()} حصص في الأسبوع`;
+  renderInstall();
+}
+
+function libOptions(){
+  const all = Object.assign({}, E, S.customEx||{});
+  const byG = {};
+  Object.keys(all).forEach(id=>{ const g=all[id].g||"chest"; (byG[g]=byG[g]||[]).push(id); });
+  return Object.keys(G).filter(g=>byG[g]).map(g=>
+    `<optgroup label="${G[g]}">` + byG[g].sort((a,b)=>all[a].en.localeCompare(all[b].en))
+      .map(id=>`<option value="${id}">${esc(all[id].en)}${all[id].ar?" — "+esc(all[id].ar):""}</option>`).join("") +
+    `</optgroup>`).join("");
+}
+
+function renderEditor(){
+  const p = PG(), host = document.getElementById("editHost");
+  const keys = Object.keys(p.workouts);
+  if(!keys.length){
+    host.innerHTML = `<div class="empty">لا تمارين بعد. اضغط «+ تمرين جديد» لإنشاء أول تمرين (مثل «علوي» أو «دفع»).</div>`;
+    return;
+  }
+  if(!editKey || !p.workouts[editKey]) editKey = keys[0];
+  const w = p.workouts[editKey];
+  host.innerHTML = `
+    <select id="edPick">${keys.map(k=>`<option value="${k}"${k===editKey?" selected":""}>${esc(p.workouts[k].n)}</option>`).join("")}</select>
+    <div class="wrap" style="margin-top:8px">
+      <button class="btn sm" id="woRename">تسمية التمرين</button>
+      <button class="btn sm danger" id="woDel">حذف التمرين</button>
+    </div>
+    <div style="margin-top:12px">${w.x.map(([id,s,r],i)=>{
+      const e=EX(id);
+      return `<div class="erow" data-i="${i}">
+        <div class="nm"><b>${esc(e.en)}</b><span class="hint">${esc(e.ar||"")}${e.ar?" · ":""}${G[e.g]||e.g}</span></div>
+        <div class="stp"><button data-act="inc" aria-label="زيادة مجموعة">+</button><span>${s}</span><button data-act="dec" aria-label="إنقاص مجموعة">−</button></div>
+        <input class="rp" dir="ltr" data-act="reps" value="${esc(r)}" aria-label="نطاق التكرارات">
+        <div class="gap"></div>
+        <button class="ebtn" data-act="up" aria-label="أعلى">↑</button>
+        <button class="ebtn danger" data-act="del" aria-label="حذف">×</button>
+      </div>`;}).join("") || `<div class="empty">لا تمارين داخل هذه الحصة — أضف واحدًا بالأسفل.</div>`}</div>
+    <div class="sep"></div>
+    <label class="fl" for="addPick">إضافة تمرين</label>
+    <select id="addPick">${libOptions()}<optgroup label="أخرى"><option value="__new">+ تمرين مخصص…</option></optgroup></select>
+    <div id="newBox" style="display:none;margin-top:8px">
+      <div class="grid2">
+        <div><label class="fl" for="nxEn">الاسم</label><input id="nxEn" placeholder="Cable Crossover"></div>
+        <div><label class="fl" for="nxAr">بالعربية</label><input id="nxAr" placeholder="تقاطع كابل"></div>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label class="fl" for="nxG">العضلة</label><select id="nxG">${Object.keys(G).map(g=>`<option value="${g}">${G[g]}</option>`).join("")}</select></div>
+        <div><label class="fl" for="nxU">القياس</label><select id="nxU"><option value="w">وزن × تكرارات</option><option value="sec">زمن بالثواني</option></select></div>
+      </div>
+    </div>
+    <button class="btn block" id="addBtn" style="margin-top:10px">إضافة إلى ${esc(w.n)}</button>`;
+
+  host.querySelector("#edPick").addEventListener("change", e=>{ editKey=e.target.value; renderEditor(); });
+  host.querySelector("#addPick").addEventListener("change", e=>{
+    host.querySelector("#newBox").style.display = e.target.value==="__new" ? "block" : "none";
+  });
+  host.querySelectorAll(".erow [data-act]").forEach(b=>{
+    const i = +b.closest(".erow").dataset.i, act = b.dataset.act;
+    if(act==="reps"){
+      b.addEventListener("change", ()=>{
+        const q = clone(p); q.workouts[editKey].x[i][2] = b.value.trim().replace(/\s*-\s*/,"–") || "8–12";
+        S.program = q; touchProgram(); renderAll();
+      });
+      return;
+    }
+    b.addEventListener("click", ()=>{
+      const q = clone(p), row = q.workouts[editKey].x[i];
+      if(act==="inc") row[1] = Math.min(row[1]+1, 10);
+      else if(act==="dec"){ if(row[1]<=1){ toast("أقل عدد مجموعة واحدة"); return; } row[1]--; }
+      else if(act==="del") q.workouts[editKey].x.splice(i,1);
+      else if(act==="up"){ if(i===0) return; q.workouts[editKey].x.splice(i-1,0,q.workouts[editKey].x.splice(i,1)[0]); }
+      S.program = q; touchProgram(); renderAll();
+    });
+  });
+  host.querySelector("#addBtn").addEventListener("click", ()=>{
+    const sel = host.querySelector("#addPick"); let id = sel.value;
+    if(id==="__new"){
+      const en = host.querySelector("#nxEn").value.trim(), ar = host.querySelector("#nxAr").value.trim();
+      if(!en && !ar){ toast("اكتب اسم التمرين أولًا"); return; }
+      id = "c_"+uid();
+      S.customEx[id] = {en: en||ar, ar: ar||"", g: host.querySelector("#nxG").value};
+      if(host.querySelector("#nxU").value==="sec") S.customEx[id].unit = "sec";
+    }
+    const q = clone(p);
+    q.workouts[editKey].x.push([id, 3, EX(id).unit==="sec" ? "30–60" : "8–12"]);
+    S.program = q; touchProgram(); renderAll(); toast("تمت الإضافة ✓");
+  });
+  host.querySelector("#woRename").addEventListener("click", ()=>{
+    const nm = prompt("اسم التمرين", w.n); if(nm==null) return;
+    const t = nm.trim(); if(!t) return;
+    const q = clone(p); q.workouts[editKey].n = t; S.program=q; touchProgram(); renderAll();
+  });
+  host.querySelector("#woDel").addEventListener("click", ()=>{
+    if(!confirm(`حذف «${w.n}» من البرنامج؟ الحصص المسجلة سابقًا تبقى في السجل.`)) return;
+    const q = clone(p); delete q.workouts[editKey];
+    Object.keys(q.schedule).forEach(d=>{ q.schedule[d] = (q.schedule[d]||[]).filter(k=>k!==editKey); });
+    S.program=q; editKey=null; touchProgram(); curKey=null; renderAll(); toast("تم الحذف");
+  });
+}
+
+function renderInstall(){
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  document.getElementById("instHost").innerHTML = standalone
+    ? "التطبيق مثبّت ويعمل كتطبيق مستقل على هذا الجهاز."
+    : (ios ? "لتثبيته: زر المشاركة في Safari ← «إضافة إلى الشاشة الرئيسية»."
+           : "لتثبيته: قائمة المتصفح ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+}
+
+/* ============================================================
+   7. MEASUREMENTS
+   ============================================================ */
+function buildMFields(){
+  document.getElementById("mFields").innerHTML = MFIELDS.map(([k,l])=>
+    `<div><label class="fl" for="m_${k}">${l} (سم)</label>
+     <input type="number" step="0.1" inputmode="decimal" id="m_${k}"></div>`).join("");
+}
+function saveMeasure(){
+  const date = document.getElementById("mDate").value || today();
+  let rec = {id:null, date, updatedAt:now()}, any=false;
+  const wv = num(document.getElementById("m_weight").value);
+  if(wv!=null){ rec.weight = wv; any=true; }
+  MFIELDS.forEach(([k])=>{ const v2=num(document.getElementById("m_"+k).value); if(v2!=null){ rec[k]=v2; any=true; } });
+  if(!any){ toast("أدخل قيمة واحدة على الأقل"); return; }
+  const prev = Object.values(S.measure).find(m=>!m.deleted && m.date===date);
+  rec.id = prev ? prev.id : uid();
+  if(prev) rec = Object.assign({}, prev, rec, {updatedAt:now()});
+  S.measure[rec.id] = rec; saveLS(); queue("measure/"+rec.id);
+  document.getElementById("m_weight").value="";
+  MFIELDS.forEach(([k])=>document.getElementById("m_"+k).value="");
+  renderAll(); toast(prev?"تم تحديث قياس هذا التاريخ":"تم حفظ القياس ✓");
+}
+function measList(){ return Object.values(S.measure).filter(m=>!m.deleted)
+  .sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0); }
+function renderMeasure(){
+  const host = document.getElementById("mHost"), list = measList().slice().reverse();
+  if(!list.length){ host.innerHTML = `<div style="padding:4px 14px 16px"><div class="empty">لا قياسات بعد. ابدأ بتسجيل وزنك اليوم.</div></div>`; return; }
+  host.innerHTML = list.map(m=>{
+    const parts = [];
+    if(m.weight!=null) parts.push(`الوزن ${L(m.weight)}كغ`);
+    MFIELDS.forEach(([k,l])=>{ if(m[k]!=null) parts.push(`${l} ${L(m[k])}`); });
+    return `<div class="hitem"><div style="flex:1">
+      <div class="d1">${L(dm(m.date))} <span class="hint">${parse(m.date).getFullYear()}</span></div>
+      <div class="d2">${parts.join(" · ")||"—"}</div></div>
+      <button class="del" data-del="m:${m.id}" aria-label="حذف">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></button></div>`;
+  }).join("");
+}
+
+/* ============================================================
+   8. CHARTS
+   ============================================================ */
+function v(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function niceTicks(min,max,n){
+  if(min===max){ const p = Math.abs(min)*.1||1; min-=p; max+=p; }
+  const raw=(max-min)/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const norm=raw/mag, step=(norm<1.5?1:norm<3?2:norm<7?5:10)*mag;
+  const lo=Math.floor(min/step)*step, hi=Math.ceil(max/step)*step;
+  const out=[]; for(let t=lo;t<=hi+step/2;t+=step) out.push(round(t,6));
+  return out;
+}
+function fmtN(n){
+  if(n==null) return "—";
+  const a = Math.abs(n);
+  if(a>=10000) return (n/1000).toFixed(a%1000?1:0)+"K";
+  if(Number.isInteger(n)) return String(n);
+  return String(round(n,1));
+}
+function axisFmt(ticks){
+  const step = Math.abs((ticks[1]??0)-(ticks[0]??0)) || Math.abs(ticks[0]) || 1;
+  const max = Math.max.apply(null, ticks.map(Math.abs));
+  if(max>=10000) return t => t===0 ? "0" : (t/1000).toFixed(Math.abs(t)%1000?1:0)+"K";
+  const d = Math.max(0, Math.min(2, Math.ceil(-Math.log10(step))));
+  return t => t.toFixed(d);
+}
+function tipEl(host){
+  let t = host.querySelector(".tip");
+  if(!t){ t=document.createElement("div"); t.className="tip"; host.appendChild(t); }
+  return t;
+}
+function tableView(hostId, head, rows){
+  const el = document.getElementById(hostId);
+  let tv = el.querySelector(".tv");
+  if(!tv){ tv=document.createElement("div"); tv.className="tv"; el.appendChild(tv); }
+  tv.innerHTML = `<table><thead><tr>${head.map(h=>`<th class="num">${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="num">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function startChart(hostId){
+  const el = document.getElementById(hostId), old = el.querySelector(".tv");
+  const wasOpen = !!(old && old.classList.contains("on"));
+  el.innerHTML = ""; return {el, wasOpen};
+}
+function endChart(hostId, wasOpen){
+  const tv = document.getElementById(hostId).querySelector(".tv");
+  if(wasOpen && tv) tv.classList.add("on");
+}
+
+function lineChart(hostId, xs, series, unit){
+  const {el, wasOpen} = startChart(hostId);
+  const vals = series.flatMap(s=>s.pts.map(p=>p.y)).filter(y=>y!=null);
+  if(!xs.length || !vals.length){ el.innerHTML = `<div class="empty">لا بيانات كافية بعد.</div>`; return; }
+  if(series.length>1){
+    const lg=document.createElement("div"); lg.className="lg";
+    lg.innerHTML = series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join("");
+    el.appendChild(lg);
+  }
+  const wrap=document.createElement("div"); wrap.className="chart"; el.appendChild(wrap);
+  const W0 = Math.max(wrap.clientWidth || el.clientWidth || 320, 260), H=224;
+  const mL=40, mR=48, mT=14, mB=26;
+  const ticks = niceTicks(Math.min.apply(null,vals), Math.max.apply(null,vals), 4);
+  const y0=ticks[0], y1=ticks[ticks.length-1];
+  const X = i => mL + (xs.length===1 ? (W0-mL-mR)/2 : i*(W0-mL-mR)/(xs.length-1));
+  const Y = y => H-mB - (y-y0)/(y1-y0||1)*(H-mT-mB);
+  const surf=v("--surface"), line=v("--line"), ax=v("--axis"), mu=v("--muted"), af=axisFmt(ticks);
+  let g = `<svg viewBox="0 0 ${W0} ${H}" width="${W0}" height="${H}" role="img">`;
+  ticks.forEach(t=>{ g+=`<line x1="${mL}" x2="${W0-mR}" y1="${Y(t)}" y2="${Y(t)}" stroke="${line}" stroke-width="1"/>
+    <text x="${mL-6}" y="${Y(t)+4}" fill="${mu}" font-size="10.5" text-anchor="end">${af(t)}</text>`; });
+  g += `<line x1="${mL}" x2="${W0-mR}" y1="${H-mB}" y2="${H-mB}" stroke="${ax}" stroke-width="1"/>`;
+  const step = Math.ceil(xs.length/5);
+  xs.forEach((lb,i)=>{ if(i%step===0 || i===xs.length-1)
+    g+=`<text x="${X(i)}" y="${H-mB+15}" fill="${mu}" font-size="10.5" text-anchor="middle">${lb}</text>`; });
+  series.forEach(s=>{
+    const pts = s.pts.map((p,i)=>({i,y:p.y})).filter(p=>p.y!=null);
+    if(pts.length>1) g+=`<path d="${pts.map((p,k)=>(k?"L":"M")+X(p.i)+" "+Y(p.y)).join(" ")}" fill="none"
+      stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p=>{ g+=`<circle cx="${X(p.i)}" cy="${Y(p.y)}" r="4" fill="${s.color}" stroke="${surf}" stroke-width="2"/>`; });
+    const last = pts[pts.length-1];
+    if(last) g+=`<text x="${X(last.i)+8}" y="${Y(last.y)+4}" fill="${v("--ink")}" font-size="11.5"
+      font-weight="600" text-anchor="start">${fmtN(round(last.y,1))}</text>`;
+  });
+  g+=`<line id="ch" x1="0" x2="0" y1="${mT}" y2="${H-mB}" stroke="${ax}" stroke-width="1" opacity="0"/>`;
+  g+=`<rect x="${mL}" y="0" width="${Math.max(W0-mL-mR,1)}" height="${H}" fill="transparent"/></svg>`;
+  wrap.innerHTML = g;
+  const tip = tipEl(wrap), svg = wrap.querySelector("svg"), ch = wrap.querySelector("#ch");
+  const move = ev=>{
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left)*(W0/r.width);
+    let bi=0, bd=1e9;
+    xs.forEach((_,i)=>{ const d=Math.abs(X(i)-px); if(d<bd){bd=d;bi=i;} });
+    const rows = series.filter(s=>s.pts[bi] && s.pts[bi].y!=null)
+      .map(s=> (series.length>1?`<b>${s.name}:</b> `:"") + fmtN(round(s.pts[bi].y,1)) + " " + unit);
+    if(!rows.length){ tip.classList.remove("on"); ch.setAttribute("opacity","0"); return; }
+    ch.setAttribute("x1",X(bi)); ch.setAttribute("x2",X(bi)); ch.setAttribute("opacity",".7");
+    tip.innerHTML = `<div style="color:var(--muted);font-size:11px">${xs[bi]}</div>${rows.join("<br>")}`;
+    tip.classList.add("on");
+    tip.style.left = Math.min(Math.max(X(bi)*(r.width/W0) - tip.offsetWidth/2, 2), r.width - tip.offsetWidth - 2)+"px";
+    tip.style.top = "2px";
+  };
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", ()=>{ tip.classList.remove("on"); ch.setAttribute("opacity","0"); });
+  tableView(hostId, ["التاريخ"].concat(series.map(s=>s.name)),
+    xs.map((lb,i)=>[lb].concat(series.map(s=> s.pts[i]&&s.pts[i].y!=null?fmtN(round(s.pts[i].y,1)):"—"))));
+  endChart(hostId, wasOpen);
+}
+
+function barChart(hostId, labels, values, unit, target){
+  const {el, wasOpen} = startChart(hostId);
+  if(!labels.length){ el.innerHTML = `<div class="empty">لا بيانات كافية بعد.</div>`; return; }
+  const wrap=document.createElement("div"); wrap.className="chart"; el.appendChild(wrap);
+  const W0 = Math.max(wrap.clientWidth || el.clientWidth || 320, 260), H=214;
+  const mL=40, mR=14, mT=14, mB=26;
+  const ticks = niceTicks(0, Math.max(Math.max.apply(null,values), target||0), 4);
+  const y1 = ticks[ticks.length-1];
+  const Y = y => H-mB - (y/(y1||1))*(H-mT-mB);
+  const band = (W0-mL-mR)/labels.length, bw = Math.min(band-8, 24);
+  const col=v("--s1"), surf=v("--surface"), line=v("--line"), ax=v("--axis"), mu=v("--muted"), af=axisFmt(ticks);
+  let g = `<svg viewBox="0 0 ${W0} ${H}" width="${W0}" height="${H}" role="img">`;
+  ticks.forEach(t=>{ g+=`<line x1="${mL}" x2="${W0-mR}" y1="${Y(t)}" y2="${Y(t)}" stroke="${line}" stroke-width="1"/>
+    <text x="${mL-6}" y="${Y(t)+4}" fill="${mu}" font-size="10.5" text-anchor="end">${af(t)}</text>`; });
+  if(target) g+=`<line x1="${mL}" x2="${W0-mR}" y1="${Y(target)}" y2="${Y(target)}" stroke="${v("--good")}" stroke-width="1"/>`;
+  g+=`<line x1="${mL}" x2="${W0-mR}" y1="${H-mB}" y2="${H-mB}" stroke="${ax}" stroke-width="1"/>`;
+  const step = Math.ceil(labels.length/6);
+  labels.forEach((lb,i)=>{
+    const cx = mL + band*i + band/2, vv = values[i]||0, h = Math.max((H-mB)-Y(vv),0);
+    if(vv>0) g+=`<rect x="${cx-bw/2}" y="${Y(vv)}" width="${bw}" height="${h}" rx="4" fill="${col}" stroke="${surf}" stroke-width="1"/>
+      <rect x="${cx-bw/2}" y="${H-mB-Math.min(h,4)}" width="${bw}" height="${Math.min(h,4)}" fill="${col}"/>`;
+    if(i%step===0 || i===labels.length-1)
+      g+=`<text x="${cx}" y="${H-mB+15}" fill="${mu}" font-size="10.5" text-anchor="middle">${lb}</text>`;
+  });
+  const li = values.length-1;
+  if(values[li]>0) g+=`<text x="${mL+band*li+band/2}" y="${Y(values[li])-7}" fill="${v("--ink")}"
+    font-size="11.5" font-weight="600" text-anchor="middle">${fmtN(round(values[li],1))}</text>`;
+  g+=`<rect x="0" y="0" width="${W0}" height="${H}" fill="transparent"/></svg>`;
+  wrap.innerHTML = g;
+  const tip = tipEl(wrap), svg = wrap.querySelector("svg");
+  const move = ev=>{
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left)*(W0/r.width);
+    const i = Math.floor((px-mL)/band);
+    if(i<0||i>=labels.length){ tip.classList.remove("on"); return; }
+    tip.innerHTML = `<div style="color:var(--muted);font-size:11px">${labels[i]}</div>${fmtN(round(values[i],1))} ${unit}`;
+    tip.classList.add("on");
+    const cx = (mL+band*i+band/2)*(r.width/W0);
+    tip.style.left = Math.min(Math.max(cx - tip.offsetWidth/2,2), r.width-tip.offsetWidth-2)+"px";
+    tip.style.top = "2px";
+  };
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", ()=>tip.classList.remove("on"));
+  tableView(hostId, ["الأسبوع", unit], labels.map((lb,i)=>[lb, fmtN(round(values[i],1))]));
+  endChart(hostId, wasOpen);
+}
+
+function hbarChart(hostId, labels, values, unit){
+  const {el, wasOpen} = startChart(hostId);
+  if(!labels.length){ el.innerHTML = `<div class="empty">لا بيانات كافية بعد.</div>`; return; }
+  const wrap=document.createElement("div"); wrap.className="chart"; el.appendChild(wrap);
+  const W0 = Math.max(wrap.clientWidth || el.clientWidth || 320, 260);
+  const rowH=27, labW=84, mR=38, mT=4, bh=14;
+  const H = mT + labels.length*rowH + 4;
+  const max = Math.max(Math.max.apply(null,values), 1);
+  const col=v("--s1"), mu=v("--ink-2"), ink=v("--ink");
+  let g=`<svg viewBox="0 0 ${W0} ${H}" width="${W0}" height="${H}" role="img">`;
+  labels.forEach((lb,i)=>{
+    const y = mT+i*rowH, w = values[i]>0 ? Math.max((values[i]/max)*(W0-labW-mR),3) : 0;
+    g+=`<text x="${labW-8}" y="${y+bh/2+5}" fill="${mu}" font-size="11.5" text-anchor="end">${lb}</text>`;
+    if(w>0){ g+=`<rect x="${labW}" y="${y+3}" width="${w}" height="${bh}" rx="4" fill="${col}"/>
+      <rect x="${labW}" y="${y+3}" width="${Math.min(w,4)}" height="${bh}" fill="${col}"/>`; }
+    g+=`<text x="${labW+w+6}" y="${y+bh/2+5}" fill="${ink}" font-size="11.5" font-weight="600">${fmtN(values[i])}</text>`;
+  });
+  g+=`</svg>`; wrap.innerHTML=g;
+  tableView(hostId, ["العضلة", unit], labels.map((l,i)=>[l, fmtN(values[i])]));
+  endChart(hostId, wasOpen);
+}
+
+/* ============================================================
+   9. VOLUME + INTENSITY
+   ============================================================ */
+function sessList(){ return Object.values(S.log).filter(s=>!s.deleted)
+  .sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0); }
+
+function sessionStats(){
+  const best = {}, out = [];
+  sessList().forEach(s=>{
+    (s.sets||[]).forEach(t=>{
+      if(EX(t.ex).unit==="sec" || !t.w || !t.reps) return;
+      const o = t.w*(1+t.reps/30); if(o > (best[t.ex]||0)) best[t.ex] = o;
+    });
+    let sets=0, reps=0, ton=0, rs=0, rn=0, ps=0, pn=0; const byG={}, buckets={};
+    (s.sets||[]).forEach(t=>{
+      const e = EX(t.ex), timed = e.unit==="sec";
+      if(t.w==null && t.reps==null) return;
+      sets++; byG[e.g] = (byG[e.g]||0)+1;
+      if(timed) return;
+      reps += t.reps||0; ton += (t.w||0)*(t.reps||0);
+      if(t.rir!=null){ rs+=t.rir; rn++; }
+      if(t.w && t.reps && best[t.ex]){ ps += (t.w/best[t.ex])*100; pn++; }
+      if(t.reps){ const b = t.reps<=5?"1–5" : t.reps<=10?"6–10" : t.reps<=15?"11–15" : "16+";
+        buckets[b] = (buckets[b]||0)+1; }
+    });
+    out.push({date:s.date, sets, reps, ton, byG, buckets, rir: rn?rs/rn:null, pct: pn?ps/pn:null});
+  });
+  return out;
+}
+function loadWeeks(){
+  const st = sessionStats(); if(!st.length) return [];
+  let cur = weekStart(parse(st[0].date));
+  let end = weekStart(new Date());
+  const lastW = weekStart(parse(st[st.length-1].date));   /* a session logged ahead of today */
+  if(lastW > end) end = lastW;
+  const out = [];
+  while(cur <= end){
+    const k = iso(cur);
+    const inW = st.filter(x=> iso(weekStart(parse(x.date)))===k);
+    const byG={}, buckets={};
+    inW.forEach(x=>{
+      Object.keys(x.byG).forEach(g=>byG[g]=(byG[g]||0)+x.byG[g]);
+      Object.keys(x.buckets).forEach(b=>buckets[b]=(buckets[b]||0)+x.buckets[b]);
+    });
+    const rr = inW.filter(x=>x.rir!=null), pp = inW.filter(x=>x.pct!=null);
+    out.push({k, label:dm(k), n:inW.length,
+      sets:inW.reduce((a,x)=>a+x.sets,0), reps:inW.reduce((a,x)=>a+x.reps,0),
+      ton:inW.reduce((a,x)=>a+x.ton,0), byG, buckets,
+      rir: rr.length ? rr.reduce((a,x)=>a+x.rir,0)/rr.length : null,
+      pct: pp.length ? pp.reduce((a,x)=>a+x.pct,0)/pp.length : null});
+    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()+7);
+  }
+  return out.slice(-16);
+}
+
+function renderLoad(){
+  const wks = loadWeeks(), tiles = document.getElementById("loadTiles");
+  if(!wks.length){
+    tiles.innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="lb">الحجم والشدة</div>
+      <div class="d" style="margin-top:4px">سجّل حصة واحدة على الأقل لتظهر الأرقام.</div></div>`;
+    ["cSetsG","cSetsW","cTon","cPct","cRir"].forEach(id=>
+      document.getElementById(id).innerHTML = `<div class="empty">لا بيانات كافية بعد.</div>`);
+    document.querySelector("#repTbl tbody").innerHTML = "";
+    return;
+  }
+  const last = wks[wks.length-1], prev = wks[wks.length-2];
+  const dSets = prev ? last.sets - prev.sets : null;
+  tiles.innerHTML = `
+    <div class="tile"><div class="lb">مجموعات هذا الأسبوع</div><div class="v">${last.sets}</div>
+      <div class="d ${dSets>0?"up":dSets<0?"dn":""}">${dSets==null?"—":(dSets>0?"▲ +"+dSets:dSets<0?"▼ "+Math.abs(dSets):"= بلا تغيير")+(dSets?" عن الأسبوع السابق":"")}</div></div>
+    <div class="tile"><div class="lb">الحجم (تونّاج)</div><div class="v">${fmtN(round(last.ton,0))} <span style="font-size:14px;font-weight:400">كغ</span></div>
+      <div class="d">${last.reps} تكرار</div></div>
+    <div class="tile"><div class="lb">متوسط RIR</div><div class="v">${last.rir==null?"—":round(last.rir,1)}</div>
+      <div class="d">قرب الفشل العضلي</div></div>
+    <div class="tile"><div class="lb">متوسط الشدة</div><div class="v">${last.pct==null?"—":round(last.pct,0)+"%"}</div>
+      <div class="d">من تقدير 1RM</div></div>`;
+
+  const pick = document.getElementById("wkPick"), keep = pick.value;
+  pick.innerHTML = wks.slice().reverse().map((w,i)=>
+    `<option value="${w.k}">${i===0?"هذا الأسبوع":"أسبوع "+w.label}</option>`).join("");
+  pick.value = wks.some(w=>w.k===keep) ? keep : wks[wks.length-1].k;
+  const sel = wks.find(w=>w.k===pick.value) || last;
+  const gKeys = Object.keys(G).filter(g=>sel.byG[g]);
+  hbarChart("cSetsG", gKeys.map(g=>G[g]), gKeys.map(g=>sel.byG[g]), "مجموعة");
+
+  barChart("cSetsW", wks.map(w=>w.label), wks.map(w=>w.sets), "مجموعة");
+  barChart("cTon", wks.map(w=>w.label), wks.map(w=>round(w.ton,0)), "كغ");
+
+  const pw = wks.filter(w=>w.pct!=null);
+  lineChart("cPct", pw.map(w=>w.label), [{name:"الشدة النسبية", color:v("--s1"), pts:pw.map(w=>({y:round(w.pct,1)}))}], "%");
+  const rw = wks.filter(w=>w.rir!=null);
+  lineChart("cRir", rw.map(w=>w.label), [{name:"متوسط RIR", color:v("--s2"), pts:rw.map(w=>({y:round(w.rir,2)}))}], "RIR");
+
+  const b4 = wks.slice(-4), agg = {};
+  b4.forEach(w=>Object.keys(w.buckets).forEach(k=>agg[k]=(agg[k]||0)+w.buckets[k]));
+  const order = ["1–5","6–10","11–15","16+"];
+  const tot = order.reduce((a,k)=>a+(agg[k]||0),0);
+  document.querySelector("#repTbl tbody").innerHTML = tot ? order.map(k=>{
+    const n = agg[k]||0, p = Math.round(n/tot*100);
+    return `<tr><td style="width:88px"><b>${L(k)}</b> تكرار</td><td class="num">${n} مجموعة</td>
+      <td class="num" style="width:56px;color:var(--ink-2)">${p}%</td></tr>`;
+  }).join("") : `<tr><td class="hint">لا بيانات كافية بعد.</td></tr>`;
+}
+
+/* ============================================================
+   10. PROGRESS
+   ============================================================ */
+function renderTiles(){
+  const ss = sessList(), ms = measList(), wk = loadWeeks();
+  const goal = Math.max(daysPerWeek(),1);
+  const thisWeek = wk.length ? wk[wk.length-1].n : 0;
+  const last4 = wk.slice(-4);
+  const adh = last4.length ? Math.round(last4.reduce((a,w)=>a+Math.min(w.n,goal),0)/(last4.length*goal)*100) : 0;
+  const wms = ms.filter(m=>m.weight!=null);
+  const cw = wms.length ? wms[wms.length-1].weight : null;
+  let delta = null;
+  if(wms.length>1){
+    const cutoff = iso(new Date(Date.now()-28*864e5));
+    const base = wms.filter(m=>m.date<=cutoff).pop() || wms[0];
+    if(base && base!==wms[wms.length-1]) delta = round(cw - base.weight,1);
+  }
+  const dcls = delta==null?"":(delta>0?"up":delta<0?"dn":"");
+  document.getElementById("tiles").innerHTML = `
+    <div class="tile"><div class="lb">حصص هذا الأسبوع</div><div class="v">${thisWeek} / ${goal}</div>
+      <div class="d">${thisWeek>=goal?"الأسبوع مكتمل":`باقي ${goal-thisWeek}`}</div></div>
+    <div class="tile"><div class="lb">الالتزام (4 أسابيع)</div><div class="v">${adh}%</div>
+      <div class="d">من ${goal} حصص أسبوعيًا</div></div>
+    <div class="tile"><div class="lb">وزن الجسم</div>
+      <div class="v">${cw!=null?fmtN(cw)+" <span style='font-size:14px;font-weight:400'>كغ</span>":"—"}</div>
+      <div class="d ${dcls}">${delta==null?"سجّل قياسين للمقارنة":(delta>0?"▲ +":"▼ ")+Math.abs(delta)+" كغ / 4 أسابيع"}</div></div>
+    <div class="tile"><div class="lb">إجمالي الحصص</div><div class="v">${ss.length}</div>
+      <div class="d">${ss.length?"من "+dm(ss[0].date):"ابدأ اليوم"}</div></div>`;
+}
+
+function renderCharts(){
+  const ms = measList(), wm = ms.filter(m=>m.weight!=null);
+  lineChart("cWeight", wm.map(m=>dm(m.date)),
+    [{name:"وزن الجسم", color:v("--s1"), pts:wm.map(m=>({y:m.weight}))}], "كغ");
+
+  const pick = document.getElementById("mPick");
+  if(!pick.options.length) pick.innerHTML = MFIELDS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
+  const key = pick.value || MFIELDS[0][0];
+  const rows = ms.filter(m=>m[key]!=null);
+  const lbl = (MFIELDS.find(f=>f[0]===key)||["",""])[1];
+  lineChart("cMeas", rows.map(m=>dm(m.date)),
+    [{name:lbl, color:v("--s1"), pts:rows.map(m=>({y:m[key]}))}], "سم");
+
+  const ss = sessList(), used = {};
+  ss.forEach(s=>(s.sets||[]).forEach(t=>{ if(t.w!=null&&t.reps!=null&&EX(t.ex).unit!=="sec") used[t.ex]=1; }));
+  const ids = Object.keys(used), exSel = document.getElementById("exPick"), keep = exSel.value;
+  if(!ids.length){
+    exSel.innerHTML = `<option>— لا تمارين مسجلة بعد —</option>`; exSel.disabled=true;
+    document.getElementById("cEx").innerHTML = `<div class="empty">سجّل حصة واحدة على الأقل لرؤية تقدمك.</div>`;
+  } else {
+    exSel.disabled=false;
+    exSel.innerHTML = ids.map(id=>`<option value="${id}">${esc(EX(id).en)}${EX(id).ar?" — "+esc(EX(id).ar):""}</option>`).join("");
+    exSel.value = ids.includes(keep) ? keep : ids[0];
+    const id = exSel.value;
+    const pts = ss.map(s=>{
+      const sets = (s.sets||[]).filter(t=>t.ex===id && t.w!=null && t.reps!=null);
+      if(!sets.length) return null;
+      return { x:dm(s.date), top: Math.max.apply(null,sets.map(t=>t.w)),
+        orm: round(Math.max.apply(null,sets.map(t=>t.w*(1+t.reps/30))),1) };
+    }).filter(Boolean);
+    lineChart("cEx", pts.map(p=>p.x), [
+      {name:"أعلى وزن", color:v("--s1"), pts:pts.map(p=>({y:p.top}))},
+      {name:"تقدير 1RM", color:v("--s2"), pts:pts.map(p=>({y:p.orm}))}
+    ], "كغ");
+  }
+  const wk = loadWeeks();
+  barChart("cAdh", wk.map(w=>w.label), wk.map(w=>w.n), "حصة", Math.max(daysPerWeek(),1));
+}
+
+function renderSessions(){
+  const host = document.getElementById("sHost");
+  const ss = sessList().slice().reverse().slice(0,40);
+  if(!ss.length){ host.innerHTML=`<div style="padding:4px 14px 16px"><div class="empty">لا حصص مسجلة بعد.</div></div>`; return; }
+  host.innerHTML = ss.map(s=>{
+    const w = WO()[s.day];
+    const nSets = (s.sets||[]).length;
+    const tn = (s.sets||[]).reduce((a,t)=> EX(t.ex).unit==="sec" ? a : a+((t.w||0)*(t.reps||0)), 0);
+    return `<div class="hitem"><div style="flex:1">
+      <div class="d1">${esc(w?w.n:(s.dayName||s.day))} <span class="hint">${L(dm(s.date))}</span></div>
+      <div class="d2">${nSets} مجموعة · ${tn?fmtN(round(tn,0))+" كغ حجم":"—"}${s.note?" · "+esc(s.note.slice(0,40)):""}</div>
+      </div><button class="del" data-del="s:${s.id}" aria-label="حذف">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></button></div>`;
+  }).join("");
+}
+
+/* ============================================================
+   11. ONBOARDING + OFFLINE COPY
+   ============================================================ */
+function renderOnboard(){
+  document.getElementById("tplHost").innerHTML = Object.keys(TPL).map(k=>{
+    const t = TPL[k];
+    const days = [0,1,2,3,4,5,6].map(d=>(t.schedule[d]||[]).length?DAY_AR[d]:null).filter(Boolean);
+    return `<button class="tpl" data-tpl="${k}"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span>
+      ${days.length?`<div class="days">${days.map(d=>`<span class="tag">${d}</span>`).join("")}</div>`:""}</button>`;
+  }).join("");
+  document.querySelectorAll("[data-tpl]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const t = clone(TPL[b.dataset.tpl]);
+      S.program = {name:t.name, workouts:t.workouts, schedule:t.schedule, weekStart:t.weekStart, notes:t.notes};
+      S.settings.start = null;
+      S.settings.start = startForNew();
+      saveLS(); touchProgram(); queue("meta/settings");
+      curKey = null; openDay = null; editKey = null; boot2();
+      toast("تم إنشاء البرنامج — عدّله متى شئت من تبويب «الجدول»");
+    });
+  });
+}
+function showOnboard(on){
+  document.body.classList.toggle("ob", on);
+  document.getElementById("onboard").classList.toggle("on", on);
+  document.getElementById("app").style.display = on ? "none" : "";
+  if(on) renderOnboard();
+}
+
+async function offlineCopy(){
+  let dl = null;
+  try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){ dl=null; }
+  const seed = JSON.stringify({log:S.log, measure:S.measure, settings:S.settings,
+    program:S.program, customEx:S.customEx}).replace(/</g,"\\u003c");
+  let html = null;
+  try{ const r = await fetch("index.html",{cache:"no-store"}); if(r.ok) html = await r.text(); }catch(e){}
+  if(!html || html.indexOf("متتبع التدريب")<0) html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  html = html.replace(/<\/head>/i, `<script>window.__WTSEED__=${seed};<\/script></head>`);
+  if(dl){
+    try{ await dl.save({filename:"workout-tracker.html", data:html});
+      toast("احفظ الملف في «الملفات» وافتحه متى شئت بدون إنترنت"); }
+    catch(err){ toast(err && err.code==="declined" ? "تم إلغاء التحميل" : "تعذّر التحميل — جرّب مرة أخرى"); }
+    return;
+  }
+  try{
+    const url = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+    const a = document.createElement("a"); a.href=url; a.download="workout-tracker.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    toast("تم تجهيز الملف — احفظه على جهازك");
+  }catch(e){ toast("التحميل غير متاح هنا — استخدم «نسخ كل البيانات»"); }
+}
+
+/* ============================================================
+   12. WIRING
+   ============================================================ */
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2600);
+}
+function renderAll(){
+  if(!PG()){ showOnboard(true); return; }
+  showOnboard(false);
+  buildDayPicker(); buildTimerBtns(); renderToday(); renderPlan(); renderMeasure();
+  renderLoad(); renderTiles(); renderCharts(); renderSessions();
+}
+function boot2(){ renderAll(); }
+
+document.getElementById("nav").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-tab]"); if(!b) return;
+  document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-selected", x===b?"true":"false"));
+  document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on", s.id==="tab-"+b.dataset.tab));
+  window.scrollTo({top:0});
+  if(b.dataset.tab==="progress"){ renderTiles(); renderCharts(); }
+  if(b.dataset.tab==="load") renderLoad();
+});
+document.getElementById("themeBtn").addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  const dark = cur ? cur==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", dark?"light":"dark");
+  try{ localStorage.setItem("wt_theme", dark?"light":"dark"); }catch(e){}
+  if(PG()){ renderCharts(); renderLoad(); }
+});
+document.getElementById("pickDay").addEventListener("change", e=>{ curKey=e.target.value; renderToday(); });
+document.getElementById("logDate").addEventListener("change", e=>{
+  curDate = e.target.value || today(); curKey=null; renderToday(); });
+document.getElementById("saveBtn").addEventListener("click", saveSession);
+document.getElementById("mSave").addEventListener("click", saveMeasure);
+document.getElementById("mPick").addEventListener("change", renderCharts);
+document.getElementById("exPick").addEventListener("change", renderCharts);
+document.getElementById("wkPick").addEventListener("change", renderLoad);
+document.getElementById("offBtn").addEventListener("click", offlineCopy);
+
+document.getElementById("renameBtn").addEventListener("click", ()=>{
+  const nm = prompt("اسم البرنامج", PG().name||""); if(nm==null) return;
+  const t = nm.trim(); if(!t) return;
+  const q = clone(PG()); q.name = t; S.program=q; touchProgram(); renderPlan();
+});
+document.getElementById("newWoBtn").addEventListener("click", ()=>{
+  const nm = prompt("اسم التمرين الجديد (مثل: علوي، دفع، أرجل)"); if(nm==null) return;
+  const t = nm.trim(); if(!t) return;
+  const q = clone(PG()), id = "w_"+uid();
+  q.workouts[id] = {n:t, ar:"", x:[]};
+  S.program=q; editKey=id; touchProgram(); renderAll(); toast("أُنشئ التمرين — أضف تمارينه ثم ضعه في الجدول");
+});
+document.getElementById("progNotes").addEventListener("change", e=>{
+  const q = clone(PG()); q.notes = e.target.value; S.program=q; touchProgram();
+});
+document.getElementById("wsDay").addEventListener("change", e=>{
+  const q = clone(PG()); q.weekStart = +e.target.value; S.program=q;
+  S.settings.start = null; touchProgram(); queue("meta/settings"); curKey=null; renderAll();
+});
+document.getElementById("restSec").addEventListener("change", e=>{
+  S.settings.rest = +e.target.value; saveLS(); queue("meta/settings"); buildTimerBtns();
+});
+document.getElementById("startDate").addEventListener("change", e=>{
+  S.settings.start = e.target.value ? iso(weekStart(parse(e.target.value))) : defaultStart();
+  saveLS(); queue("meta/settings"); curKey=null; renderAll(); toast("تم تحديث بداية البرنامج");
+});
+document.getElementById("flipBtn").addEventListener("click", ()=>{
+  const d = weekStart(parse(startDateV())); d.setDate(d.getDate()-7);
+  S.settings.start = iso(d); saveLS(); queue("meta/settings"); curKey=null; renderAll(); toast("تمت إزاحة التناوب");
+});
+document.getElementById("thisWeekBtn").addEventListener("click", ()=>{
+  S.settings.start = defaultStart(); saveLS(); queue("meta/settings"); curKey=null; renderAll();
+  toast("هذا الأسبوع هو الأول");
+});
+document.getElementById("switchBtn").addEventListener("click", ()=>{
+  if(!confirm("استبدال البرنامج الحالي بقالب آخر؟ حصصك وقياساتك المسجلة تبقى كما هي.")) return;
+  showOnboard(true); window.scrollTo({top:0});
+});
+
+document.body.addEventListener("click", e=>{
+  const tvb = e.target.closest("[data-tv]");
+  if(tvb){ const tv = document.querySelector("#"+tvb.dataset.tv+" .tv");
+    if(tv){ tv.classList.toggle("on"); tvb.textContent = tv.classList.contains("on")?"رسم":"جدول"; } return; }
+  const d = e.target.closest("[data-del]");
+  if(d){
+    const parts = d.dataset.del.split(":"), kind = parts[0], id = parts[1];
+    const bucket = kind==="s" ? S.log : S.measure;
+    const rec = bucket[id]; if(!rec) return;
+    bucket[id] = {id, date:rec.date, deleted:true, updatedAt:now()};
+    saveLS(); queue((kind==="s"?"log/":"measure/")+id); curKey=null; renderAll(); toast("تم الحذف");
+  }
+});
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  const txt = JSON.stringify({v:1, exported:new Date().toISOString(), log:S.log, measure:S.measure,
+    settings:S.settings, program:S.program, customEx:S.customEx});
+  try{ await navigator.clipboard.writeText(txt); toast("تم نسخ البيانات ✓"); }
+  catch(e){ const b=document.getElementById("impBox"); b.style.display="block"; b.value=txt; b.select();
+    toast("انسخ النص الظاهر يدويًا"); }
+});
+document.getElementById("impBtn").addEventListener("click", ()=>{
+  const b=document.getElementById("impBox"), g=document.getElementById("impGo");
+  b.style.display="block"; b.value=""; g.style.display="block"; b.focus();
+});
+document.getElementById("impGo").addEventListener("click", ()=>{
+  try{
+    const o = JSON.parse(document.getElementById("impBox").value);
+    if(!o || typeof o!=="object") throw 0;
+    mergeIn(S.log, Object.values(o.log||{})); mergeIn(S.measure, Object.values(o.measure||{}));
+    if(o.settings) S.settings = Object.assign(S.settings, o.settings);
+    if(o.customEx) S.customEx = Object.assign({}, o.customEx, S.customEx);
+    if(o.program) S.program = o.program;
+    saveLS();
+    Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
+    Object.keys(S.measure).forEach(k=>dirty.add("measure/"+k));
+    dirty.add("meta/program"); dirty.add("meta/settings"); flush();
+    curKey=null; renderAll();
+    document.getElementById("impBox").style.display="none";
+    document.getElementById("impGo").style.display="none";
+    toast("تمت الاستعادة ✓");
+  }catch(e){ toast("النص غير صالح"); }
+});
+
+let rT=null;
+window.addEventListener("resize", ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(PG()){ renderCharts(); renderLoad(); } },180); });
+
+(function boot(){
+  try{ const t=localStorage.getItem("wt_theme"); if(t) document.documentElement.setAttribute("data-theme",t); }catch(e){}
+  loadLS();
+  try{
+    const sd = window.__WTSEED__;
+    if(sd && !S.program && !Object.keys(S.log).length){
+      S.log = sd.log||{}; S.measure = sd.measure||{};
+      S.settings = Object.assign({start:null,rest:150}, sd.settings||{});
+      S.program = sd.program||null; S.customEx = sd.customEx||{};
+      saveLS();
+    }
+  }catch(e){}
+  buildMFields();
+  document.getElementById("mDate").value = today();
+  document.getElementById("logDate").value = curDate;
+  paint();
+  renderAll();
+  const guard = setTimeout(()=>{ if(!DB) setSync("local"); }, 10000);
+  initDB().finally(()=>clearTimeout(guard));
+  try{
+    if("serviceWorker" in navigator && location.protocol.indexOf("http")===0)
+      navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
