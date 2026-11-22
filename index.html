@@ -39,7 +39,7 @@
   --plane:#0d0d0d; --surface:#1a1a19; --surface-2:#232321;
   --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
   --line:#2c2c2a; --axis:#383835;
-  --accent:#ff7a45; --accent-ink:#1a1a19; --accent-soft:rgba(255,122,69,.14);
+  --accent:#ff3b36; --accent-ink:#ffffff; --accent-soft:rgba(255,59,54,.15);
   --s1:#3987e5; --s2:#199e70;
   --good:#0ca30c; --crit:#e66767;
 }
@@ -1538,6 +1538,11 @@ function renderSessions(){
 /* ============================================================
    11. ONBOARDING + OFFLINE COPY
    ============================================================ */
+function openProgramChooser(){
+  if(PG() && !confirm("إنشاء برنامج جديد سيستبدل البرنامج الحالي. سجلات الحصص والقياسات ستبقى محفوظة. هل تريد المتابعة؟")) return;
+  showOnboard(true); window.scrollTo({top:0});
+}
+
 function renderOnboard(){
   document.getElementById("blankCreateBtn").onclick=()=>{
     const t=clone(TPL.empty); S.program={name:t.name,workouts:t.workouts,schedule:t.schedule,weekStart:t.weekStart,notes:t.notes};
@@ -1634,8 +1639,8 @@ document.getElementById("mPick").addEventListener("change", renderCharts);
 document.getElementById("exPick").addEventListener("change", renderCharts);
 document.getElementById("wkPick").addEventListener("change", renderLoad);
 document.getElementById("offBtn").addEventListener("click", offlineCopy);
-document.getElementById("quickCreateBtn").addEventListener("click", ()=>{showOnboard(true);window.scrollTo({top:0});});
-document.getElementById("newProgramBtn").addEventListener("click", ()=>{showOnboard(true);window.scrollTo({top:0});});
+document.getElementById("quickCreateBtn").addEventListener("click", openProgramChooser);
+document.getElementById("newProgramBtn").addEventListener("click", openProgramChooser);
 document.getElementById("profileName").addEventListener("change", e=>{S.profile=S.profile||{};S.profile.name=e.target.value.trim().slice(0,40);saveLS();const g=document.getElementById("athleteGreeting");if(g)g.textContent=S.profile.name?"أهلًا "+S.profile.name+" — خطتك تبدأ اليوم":"مساحة تدريبك الشخصية";toast("تم حفظ اسم المتدرب");});
 
 document.getElementById("renameBtn").addEventListener("click", ()=>{
