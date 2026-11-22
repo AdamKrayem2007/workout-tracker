@@ -389,15 +389,26 @@ body.ob header,body.ob nav{display:none}
         <p class="hint" style="margin:6px 0 10px">نظّم العناصر التي تستخدمها وسجّل الكمية وموعد الاستخدام، وتابع ما تم تناوله كل يوم.</p>
         <div class="grid2">
           <div><label class="fl" for="supplementCategory">التصنيف</label><select id="supplementCategory"><option value="supplement">مكمل غذائي</option><option value="vitamin">فيتامين</option><option value="mineral">معدن</option></select></div>
-          <div><label class="fl" for="supplementName">الاسم</label><input id="supplementName" type="text" maxlength="70" placeholder="مثال: Vitamin D3"></div>
-          <div><label class="fl" for="supplementDose">الجرعة / الكمية المسجلة</label><input id="supplementDose" type="text" maxlength="60" placeholder="كما هو موضح على العبوة أو بتوجيه المختص"></div>
-          <div><label class="fl" for="supplementTiming">موعد الاستخدام</label><input id="supplementTiming" type="text" maxlength="70" placeholder="مثال: مع وجبة الإفطار"></div>
+          <div><label class="fl" for="supplementName">الاسم</label><input id="supplementName" type="text" maxlength="70" placeholder="مثال: Whey Protein"></div>
+          <div><label class="fl" for="supplementDose">حجم الحصة / الجرعة</label><input id="supplementDose" type="text" maxlength="60" placeholder="مثال: مكيال واحد (30 g)"></div>
+          <div><label class="fl" for="supplementTiming">موعد الاستخدام</label><input id="supplementTiming" type="text" maxlength="70" placeholder="مثال: بعد التمرين"></div>
+        </div>
+        <div class="card" style="padding:10px;margin-top:10px;background:var(--card)">
+          <div class="ttl"><h3>القيم الغذائية لكل حصة</h3><span class="hint">حسب ملصق المنتج</span></div>
+          <div class="grid2" style="margin-top:8px">
+            <div><label class="fl" for="supplementCalories">السعرات (kcal)</label><input id="supplementCalories" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+            <div><label class="fl" for="supplementProtein">البروتين (g)</label><input id="supplementProtein" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+            <div><label class="fl" for="supplementCarbs">الكربوهيدرات (g)</label><input id="supplementCarbs" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+            <div><label class="fl" for="supplementFat">الدهون (g)</label><input id="supplementFat" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+            <div><label class="fl" for="supplementFiber">الألياف (g)</label><input id="supplementFiber" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+          </div>
+          <div class="hint" style="margin-top:7px">الفيتامينات والمعادن التي لا تحتوي على سعرات أو ماكروز اترك قيمها صفرًا.</div>
         </div>
         <label class="fl" for="supplementNotes" style="margin-top:8px">ملاحظات</label>
         <textarea id="supplementNotes" rows="2" maxlength="300" placeholder="ملاحظات اختيارية"></textarea>
         <button class="btn pri block" id="supplementAdd" style="margin-top:9px">＋ إضافة إلى قائمتي</button>
         <div id="supplementHost" style="margin-top:10px"></div>
-        <div class="hint" style="margin-top:9px">للتنظيم والتسجيل فقط؛ لا يقدم التطبيق وصفات أو جرعات طبية. اتبع ملصق المنتج أو تعليمات الطبيب أو اختصاصي التغذية.</div>
+        <div class="hint" style="margin-top:9px">عند تسجيل تناول الحصة، تُضاف قيمها إلى المتناول اليومي وتُخصم تلقائيًا من المتبقي، تمامًا مثل الوجبات. أدخل القيم كما هي على ملصق المنتج. للتنظيم والتسجيل فقط؛ لا يقدم التطبيق وصفات أو جرعات طبية.</div>
       </div>
       <div class="tiles" style="margin:0" id="nutritionTotals"></div>
     </div>
@@ -1252,9 +1263,29 @@ function nutritionTotals(){
   const meals=(S.nutritionPlan&&S.nutritionPlan.meals)||[];
   return meals.reduce((a,m)=>{["calories","protein","carbs","fat","fiber"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0,fiber:0});
 }
+function supplementEatenTotals(date=today()){
+  const totals={calories:0,protein:0,carbs:0,fat:0,fiber:0};
+  (Array.isArray(S.supplements)?S.supplements:[]).forEach(item=>{
+    const entries=item.intakeLog&&Array.isArray(item.intakeLog[date])?item.intakeLog[date]:[];
+    const per=item.perServing||{};
+    entries.forEach(entry=>{
+      const servings=Math.max(0,num(entry.servings)||0);
+      ["calories","protein","carbs","fat","fiber"].forEach(k=>{
+        totals[k]+=Math.max(0,num(per[k])||0)*servings;
+      });
+    });
+  });
+  return totals;
+}
 function mealsEatenTotals(){
   const meals=(S.nutritionPlan&&S.nutritionPlan.meals)||[];
-  return meals.filter(m=>m.eaten).reduce((a,m)=>{["calories","protein","carbs","fat","fiber"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0,fiber:0});
+  const totals=meals.filter(m=>m.eaten).reduce((a,m)=>{
+    ["calories","protein","carbs","fat","fiber"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));
+    return a;
+  },{calories:0,protein:0,carbs:0,fat:0,fiber:0});
+  const supplements=supplementEatenTotals();
+  ["calories","protein","carbs","fat","fiber"].forEach(k=>totals[k]+=supplements[k]);
+  return totals;
 }
 function saveNutritionTarget(){
   ensureNutritionPlan();const p=S.nutritionPlan;
@@ -1374,40 +1405,67 @@ function saveNutritionNotes(){
   ensureNutritionPlan(); S.nutritionPlan.notes=document.getElementById("nutritionNotes").value; S.nutritionPlan._isDefault=false; S.nutritionPlan.updatedAt=now(); saveLS(); queue("meta/program");
 }
 
+function supplementPerServing(item){
+  const p=item.perServing&&typeof item.perServing==="object"?item.perServing:{};
+  return {calories:Math.max(0,num(p.calories)||0),protein:Math.max(0,num(p.protein)||0),carbs:Math.max(0,num(p.carbs)||0),fat:Math.max(0,num(p.fat)||0),fiber:Math.max(0,num(p.fiber)||0)};
+}
 function renderSupplements(){
   const host=document.getElementById("supplementHost"); if(!host)return;
   const items=Array.isArray(S.supplements)?S.supplements:[];
   const labels={supplement:"مكمل غذائي",vitamin:"فيتامين",mineral:"معدن"};
   if(!items.length){host.innerHTML='<div class="empty">قائمتك فارغة حاليًا. أضف المكملات أو الفيتامينات أو المعادن التي تستخدمها.</div>';return;}
   host.innerHTML=items.map(x=>{
-    x.takenDates=x.takenDates&&typeof x.takenDates==="object"?x.takenDates:{};
-    const taken=!!x.takenDates[today()];
+    x.intakeLog=x.intakeLog&&typeof x.intakeLog==="object"?x.intakeLog:{};
+    const per=supplementPerServing(x), entries=Array.isArray(x.intakeLog[today()])?x.intakeLog[today()]:[];
+    const fmt=n=>Number(n.toFixed(1));
+    const macros=[["السعرات",per.calories,"kcal"],["بروتين",per.protein,"g"],["كارب",per.carbs,"g"],["دهون",per.fat,"g"],["ألياف",per.fiber,"g"]];
     return '<div class="card" data-supplement="'+esc(x.id)+'" style="padding:11px;margin:8px 0;background:var(--card)">'+
       '<div class="ttl"><div><b>'+esc(x.name)+'</b><div class="hint" style="margin-top:3px">'+esc(labels[x.category]||labels.supplement)+'</div></div>'+
       '<div class="wrap"><button class="ebtn" type="button" data-supplement-edit="'+esc(x.id)+'" aria-label="تعديل">✎</button><button class="ebtn danger" type="button" data-supplement-del="'+esc(x.id)+'" aria-label="حذف">×</button></div></div>'+
-      '<div class="grid2" style="margin-top:8px"><div><div class="hint">الجرعة / الكمية</div><div>'+esc(x.dose||"—")+'</div></div><div><div class="hint">موعد الاستخدام</div><div>'+esc(x.timing||"—")+'</div></div></div>'+
+      '<div class="grid2" style="margin-top:8px"><div><div class="hint">حجم الحصة</div><div>'+esc(x.dose||"—")+'</div></div><div><div class="hint">موعد الاستخدام</div><div>'+esc(x.timing||"—")+'</div></div></div>'+
+      '<div class="tiles" style="margin-top:9px">'+macros.map(([label,value,unit])=>'<div class="tile"><div class="lb">'+label+' / حصة</div><div class="v">'+fmt(value)+'</div><div class="d">'+unit+'</div></div>').join("")+'</div>'+
       (x.notes?'<div class="hint" style="margin-top:7px">'+esc(x.notes)+'</div>':'')+
-      '<label class="fl" style="display:flex;align-items:center;gap:8px;margin-top:9px"><input type="checkbox" data-supplement-taken '+(taken?'checked':'')+' style="width:auto"> تم الاستخدام اليوم</label></div>';
+      '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:9px"><div class="hint">كم حصة تناولت اليوم؟</div><div class="row" style="gap:8px;margin-top:6px"><input type="number" min="0.1" max="20" step="0.1" value="1" data-supplement-servings style="max-width:105px" aria-label="عدد الحصص"><button class="btn pri sm" type="button" data-supplement-log>＋ تسجيل تناول</button></div>'+
+      (entries.length?'<div class="hint" style="margin-top:9px">سجل اليوم:</div>'+entries.map(entry=>'<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>'+fmt(Math.max(0,num(entry.servings)||0))+' حصة <span class="hint">'+esc(entry.time||"")+'</span></span><button class="ebtn danger" type="button" data-supplement-entry-del="'+esc(entry.id)+'" aria-label="حذف التسجيل">×</button></div>').join(""):'<div class="hint" style="margin-top:7px">لم تسجل تناول هذا المكمل اليوم.</div>')+
+      '</div></div>';
   }).join("");
-  host.querySelectorAll("[data-supplement-taken]").forEach(el=>el.addEventListener("change",()=>{
-    const item=items.find(x=>x.id===el.closest("[data-supplement]").dataset.supplement);if(!item)return;
-    item.takenDates=item.takenDates&&typeof item.takenDates==="object"?item.takenDates:{};
-    if(el.checked)item.takenDates[today()]=true;else delete item.takenDates[today()];
-    saveLS();queue("meta/program");renderSupplements();
+  host.querySelectorAll("[data-supplement-log]").forEach(btn=>btn.addEventListener("click",()=>{
+    const card=btn.closest("[data-supplement]"),item=items.find(x=>x.id===card.dataset.supplement),input=card.querySelector("[data-supplement-servings]");
+    if(!item)return;
+    const servings=num(input.value);
+    if(servings===null||servings<=0||servings>20){toast("أدخل عدد حصص أكبر من صفر وحتى 20");return;}
+    item.intakeLog=item.intakeLog&&typeof item.intakeLog==="object"?item.intakeLog:{};
+    item.intakeLog[today()]=Array.isArray(item.intakeLog[today()])?item.intakeLog[today()]:[];
+    item.intakeLog[today()].push({id:"intake_"+uid(),servings:round(servings,2),time:new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})});
+    saveLS();queue("meta/program");renderNutrition();toast("تم تسجيل المكمل واحتساب قيمه الغذائية");
+  }));
+  host.querySelectorAll("[data-supplement-entry-del]").forEach(btn=>btn.addEventListener("click",()=>{
+    const card=btn.closest("[data-supplement]"),item=items.find(x=>x.id===card.dataset.supplement);if(!item)return;
+    item.intakeLog=item.intakeLog&&typeof item.intakeLog==="object"?item.intakeLog:{};
+    item.intakeLog[today()]=(item.intakeLog[today()]||[]).filter(entry=>entry.id!==btn.dataset.supplementEntryDel);
+    saveLS();queue("meta/program");renderNutrition();toast("تم حذف التسجيل وإعادة حساب المتبقي");
   }));
   host.querySelectorAll("[data-supplement-del]").forEach(btn=>btn.addEventListener("click",()=>{
     if(!confirm("حذف هذا العنصر من قائمتك؟"))return;
-    S.supplements=items.filter(x=>x.id!==btn.dataset.supplementDel);saveLS();queue("meta/program");renderSupplements();
+    S.supplements=items.filter(x=>x.id!==btn.dataset.supplementDel);saveLS();queue("meta/program");renderNutrition();
   }));
   host.querySelectorAll("[data-supplement-edit]").forEach(btn=>btn.addEventListener("click",()=>{
     const item=items.find(x=>x.id===btn.dataset.supplementEdit);if(!item)return;
+    const per=supplementPerServing(item);
     const name=prompt("اسم العنصر:",item.name);if(name===null)return;
-    const dose=prompt("الجرعة / الكمية المسجلة:",item.dose||"");if(dose===null)return;
+    const dose=prompt("حجم الحصة / الجرعة:",item.dose||"");if(dose===null)return;
     const timing=prompt("موعد الاستخدام:",item.timing||"");if(timing===null)return;
+    const calories=prompt("السعرات لكل حصة (kcal):",String(per.calories));if(calories===null)return;
+    const protein=prompt("البروتين لكل حصة (g):",String(per.protein));if(protein===null)return;
+    const carbs=prompt("الكربوهيدرات لكل حصة (g):",String(per.carbs));if(carbs===null)return;
+    const fat=prompt("الدهون لكل حصة (g):",String(per.fat));if(fat===null)return;
+    const fiber=prompt("الألياف لكل حصة (g):",String(per.fiber));if(fiber===null)return;
     const notes=prompt("ملاحظات:",item.notes||"");if(notes===null)return;
-    if(!name.trim()){toast("الاسم مطلوب");return;}
+    const vals=[calories,protein,carbs,fat,fiber].map(num);
+    if(!name.trim()||vals.some(v=>v===null||v<0)){toast("تحقق من الاسم والقيم الغذائية؛ يجب أن تكون أرقامًا غير سالبة");return;}
     item.name=name.trim().slice(0,70);item.dose=dose.trim().slice(0,60);item.timing=timing.trim().slice(0,70);item.notes=notes.trim().slice(0,300);
-    saveLS();queue("meta/program");renderSupplements();toast("تم تحديث العنصر");
+    item.perServing={calories:vals[0],protein:vals[1],carbs:vals[2],fat:vals[3],fiber:vals[4]};
+    saveLS();queue("meta/program");renderNutrition();toast("تم تحديث العنصر وإعادة حساب المتناول");
   }));
 }
 function addSupplement(){
@@ -1416,14 +1474,21 @@ function addSupplement(){
   const dose=document.getElementById("supplementDose").value.trim();
   const timing=document.getElementById("supplementTiming").value.trim();
   const notes=document.getElementById("supplementNotes").value.trim();
+  const perServing={
+    calories:Math.max(0,num(document.getElementById("supplementCalories").value)||0),
+    protein:Math.max(0,num(document.getElementById("supplementProtein").value)||0),
+    carbs:Math.max(0,num(document.getElementById("supplementCarbs").value)||0),
+    fat:Math.max(0,num(document.getElementById("supplementFat").value)||0),
+    fiber:Math.max(0,num(document.getElementById("supplementFiber").value)||0)
+  };
   if(!name){toast("أدخل اسم المكمل أو الفيتامين أو المعدن");document.getElementById("supplementName").focus();return;}
   S.supplements=Array.isArray(S.supplements)?S.supplements:[];
-  S.supplements.push({id:"supp_"+uid(),category,name:name.slice(0,70),dose:dose.slice(0,60),timing:timing.slice(0,70),notes:notes.slice(0,300),takenDates:{},createdAt:now()});
+  S.supplements.push({id:"supp_"+uid(),category,name:name.slice(0,70),dose:dose.slice(0,60),timing:timing.slice(0,70),notes:notes.slice(0,300),perServing,intakeLog:{},createdAt:now()});
   ["supplementName","supplementDose","supplementTiming","supplementNotes"].forEach(id=>document.getElementById(id).value="");
+  ["supplementCalories","supplementProtein","supplementCarbs","supplementFat","supplementFiber"].forEach(id=>document.getElementById(id).value="0");
   document.getElementById("supplementCategory").value="supplement";
-  saveLS();queue("meta/program");renderSupplements();toast("تمت إضافة العنصر إلى قائمتك");
+  saveLS();queue("meta/program");renderNutrition();toast("تمت إضافة العنصر إلى قائمتك");
 }
-
 
 /* ============================================================
    8. MEASUREMENTS
