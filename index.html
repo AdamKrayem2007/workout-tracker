@@ -203,7 +203,7 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 .del{background:none;border:0;color:var(--muted);padding:6px;border-radius:8px}
 
 nav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--surface);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:var(--sb)}
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:var(--sb)}
 nav button{background:none;border:0;padding:8px 1px 7px;color:var(--muted);
   display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:500}
 nav button[aria-selected=true]{color:var(--accent)}
@@ -409,7 +409,7 @@ body.ob header,body.ob nav{display:none}
         <div class="hint">النتيجة تقديرية وتتأثر بدقة أخذ القياسات؛ استخدم نفس المواضع والظروف عند المقارنة.</div>
         <div style="margin-top:14px">
           <div class="ttl"><h3>دليل مواضع القياس</h3></div>
-          <img src="assets/body-measurements-guide.webp" alt="رسم توضيحي لمواضع قياس الرقبة والخصر والأرداف والطول" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);margin-top:8px">
+          <img id="measurementGuide" src="" alt="رسم توضيحي لمواضع قياس الرقبة والخصر والأرداف والطول" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);margin-top:8px">
           <div class="hint" style="margin-top:6px">استخدم شريط القياس أفقيًا وبشكل مريح دون ضغط على الجلد.</div>
         </div>
       </div>
@@ -499,6 +499,28 @@ body.ob header,body.ob nav{display:none}
       <button class="btn sm" id="impGo" style="margin-top:8px;display:none">تأكيد الاستعادة</button>
     </div>
   </section>
+  <section class="tab" id="tab-about">
+    <div class="brand-hero">
+      <img src="icons/iron-pulse-logo.webp" alt="IRON PULSE">
+      <div class="brand-hero-copy"><div class="eyebrow">BUILT FOR PROGRESS</div><h1>IRON PULSE</h1><p>من تطوير شركة IRON PULSE</p></div>
+    </div>
+    <div class="card">
+      <div class="ttl"><h2>عن التطبيق</h2></div>
+      <p class="sub">تطبيق يساعدك على إنشاء برنامجك التدريبي والغذائي، تسجيل قياساتك، ومتابعة تقدمك اليومي.</p>
+      <p class="hint">تطوير وإشراف: شركة IRON PULSE</p>
+    </div>
+    <div class="card">
+      <div class="ttl"><h2>تابع IRON PULSE</h2></div>
+      <a class="btn block" href="https://www.instagram.com/iron_pulse2007/" target="_blank" rel="noopener">Instagram — @iron_pulse2007</a>
+      <a class="btn block" style="display:block;margin-top:8px;text-decoration:none;text-align:center" href="https://www.facebook.com/share/1EvtatFNf7/" target="_blank" rel="noopener">Facebook — IRON PULSE</a>
+    </div>
+    <div class="card">
+      <div class="ttl"><h2>التدريب الخاص والاستفسارات</h2></div>
+      <p class="sub">للاستفسار عن التدريب الأونلاين والباقات، تواصل معنا مباشرة.</p>
+      <a class="btn pri block" style="display:block;text-decoration:none;text-align:center" href="https://wa.me/970593965270" target="_blank" rel="noopener">تواصل عبر WhatsApp</a>
+      <div class="hint" style="margin-top:8px">الأسعار رمزية جدًا لتكون خدمات التدريب في متناول أكبر عدد ممكن.</div>
+    </div>
+  </section>
 </main>
 
 <nav id="nav">
@@ -520,6 +542,9 @@ body.ob header,body.ob nav{display:none}
   <button data-tab="progress" aria-selected="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16"/><path d="M7.5 15l3.5-4.5 3 2.5 4.5-6"/></svg>
     التقدم</button>
+  <button data-tab="about" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+    عنا</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -1802,7 +1827,7 @@ document.getElementById("nav").addEventListener("click", e=>{
   window.scrollTo({top:0});
   if(b.dataset.tab==="progress"){ renderTiles(); renderCharts(); }
   if(b.dataset.tab==="load") renderLoad();
-  if(b.dataset.tab==="nutrition") renderNutrition();
+  if(b.dataset.tab==="nutrition"){ renderNutrition(); renderWater(); }
 });
 document.getElementById("themeBtn").addEventListener("click", ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
@@ -1877,7 +1902,6 @@ document.body.addEventListener("click", e=>{
   if(tvb){ const tv = document.querySelector("#"+tvb.dataset.tv+" .tv");
     if(tv){ tv.classList.toggle("on"); tvb.textContent = tv.classList.contains("on")?"رسم":"جدول"; } return; }
   const w = e.target.closest("[data-water-del]");
-  if(w){ const d=waterDay(); d.entries=d.entries.filter(x=>x.id!==w.dataset.waterDel); saveWater(); toast("تم حذف التسجيل"); return; }
   const d = e.target.closest("[data-del]");
   if(d){
     const parts = d.dataset.del.split(":"), kind = parts[0], id = parts[1];
