@@ -1,5 +1,5 @@
 /* Service worker: makes the app open and work with no connection. */
-const CACHE = "wtrack-v5";
+const CACHE = "wtrack-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",\n  "./assets/iron-pulse-shield.b64",\n  "./assets/body-measurements-guide.b64"
 ];
 
 self.addEventListener("install", e => {
