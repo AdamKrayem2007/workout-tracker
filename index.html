@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>متتبع التدريب</title>
-<meta name="description" content="تطبيق لبناء برنامجك التدريبي وتسجيل الأوزان والقياسات ومتابعة الحجم والشدة.">
+<title>IRON PULSE | Workout Tracker</title>
+<meta name="description" content="IRON PULSE — أنشئ برنامجك التدريبي، سجّل أداءك وتابع تطورك.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="تدريب">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" type="image/webp" href="icons/iron-pulse-logo.webp">
 <style>
 :root{
   color-scheme: light;
   --plane:#f9f9f7; --surface:#fcfcfb; --surface-2:#f2f1ed;
   --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
   --line:#e1e0d9; --axis:#c3c2b7;
-  --accent:#c2410c; --accent-ink:#ffffff; --accent-soft:rgba(194,65,12,.10);
+  --accent:#c8202a; --accent-ink:#ffffff; --accent-soft:rgba(200,32,42,.12);
   --s1:#2a78d6; --s2:#1baf7a;
   --good:#006300; --crit:#d03b3b;
   --r:14px; --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px);
@@ -29,7 +29,7 @@
     --plane:#0d0d0d; --surface:#1a1a19; --surface-2:#232321;
     --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
     --line:#2c2c2a; --axis:#383835;
-    --accent:#ff7a45; --accent-ink:#1a1a19; --accent-soft:rgba(255,122,69,.14);
+    --accent:#ff3b36; --accent-ink:#ffffff; --accent-soft:rgba(255,59,54,.15);
     --s1:#3987e5; --s2:#199e70;
     --good:#0ca30c; --crit:#e66767;
   }
@@ -63,6 +63,17 @@ header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:
   padding:calc(10px + var(--st)) 14px 10px;display:flex;align-items:center;gap:10px}
 .brand{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
 .mark{width:18px;height:18px;flex:none;color:var(--accent)}
+.brand-logo{width:38px;height:38px;object-fit:contain;flex:none;border-radius:10px;background:#0c0c0e}
+.brand-copy{display:flex;flex-direction:column;line-height:1.05;gap:3px;letter-spacing:.04em}
+.brand-copy strong{font-size:14px;font-weight:900;color:var(--ink)}
+.brand-copy small{font-size:8px;font-weight:700;letter-spacing:.19em;color:var(--accent)}
+.brand-hero{background:linear-gradient(135deg,#101013,#1b1b20 62%,#2a1114);border:1px solid #3a292b;color:#f4f4f4;border-radius:18px;padding:15px;margin-bottom:12px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.brand-hero img{width:82px;height:82px;object-fit:contain;flex:none}
+.brand-hero-copy{flex:1;min-width:0}
+.brand-hero h1{font-size:20px;letter-spacing:.04em;font-weight:900;color:#fff}
+.brand-hero p{font-size:12px;color:#c8c8cc;margin:4px 0 0}
+.brand-hero .eyebrow{font-size:9px;color:#ff6a65;font-weight:800;letter-spacing:.17em}
+.btn.redline{border-color:#8f2529;color:var(--accent);background:transparent}
 .spacer{flex:1}
 .chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);
   color:var(--ink-2);background:var(--surface-2);white-space:nowrap}
@@ -209,10 +220,7 @@ body.ob header,body.ob nav{display:none}
 <body>
 
 <header>
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>
-    متتبع التدريب</div>
+  <div class="brand"><img class="brand-logo" src="icons/iron-pulse-logo.webp" alt="IRON PULSE"><span class="brand-copy"><strong>IRON PULSE</strong><small>ONLINE COACHING</small></span></div>
   <div class="spacer"></div>
   <span class="chip" id="sync">محلي</span>
   <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الليلي">
@@ -223,12 +231,14 @@ body.ob header,body.ob nav{display:none}
 
 <!-- ================= ONBOARDING ================= -->
 <section id="onboard">
-  <div style="text-align:center;margin:10px 0 22px">
-    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round">
-      <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>
-    <h1 style="font-size:22px;margin-top:8px">متتبع التدريب</h1>
-    <div class="sub" style="margin-top:4px">ابدأ بقالب جاهز وعدّله كما تشاء، أو ابنِ برنامجك من الصفر.</div>
+  <div class="onboard-brand" style="text-align:center;margin:8px 0 18px">
+    <img src="icons/iron-pulse-logo.webp" alt="IRON PULSE" style="width:min(250px,72vw);height:auto;max-height:210px;object-fit:contain">
+    <h1 style="font-size:24px;margin-top:4px;letter-spacing:.05em">IRON PULSE</h1>
+    <div style="color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.18em">ONLINE COACHING</div>
+    <div class="sub" style="margin-top:8px">أنشئ برنامجك التدريبي الخاص وابدأ بتسجيل تقدمك.</div>
   </div>
+  <button class="btn pri block" id="blankCreateBtn" style="margin-bottom:14px">＋ إنشاء برنامج من الصفر</button>
+  <div class="hint" style="margin:0 0 8px;text-align:center">أو اختر قالبًا جاهزًا ثم عدّله حسب احتياجك</div>
   <div id="tplHost"></div>
   <div class="hint" style="text-align:center;margin-top:14px">
     كل شيء يُحفظ على جهازك. يمكنك تغيير البرنامج أو استبداله في أي وقت.</div>
@@ -237,6 +247,11 @@ body.ob header,body.ob nav{display:none}
 <main id="app">
   <!-- ================= TODAY ================= -->
   <section class="tab on" id="tab-today">
+    <div class="brand-hero">
+      <img src="icons/iron-pulse-logo.webp" alt="IRON PULSE">
+      <div class="brand-hero-copy"><div class="eyebrow">YOUR TRAINING. YOUR RULES.</div><h1>IRON PULSE</h1><p id="athleteGreeting">مساحة تدريبك الشخصية</p></div>
+      <button class="btn pri sm" id="quickCreateBtn">＋ برنامج جديد</button>
+    </div>
     <div class="card">
       <div class="dayhero">
         <div style="flex:1">
@@ -283,8 +298,14 @@ body.ob header,body.ob nav{display:none}
   <!-- ================= PLAN ================= -->
   <section class="tab" id="tab-plan">
     <div class="card">
+      <div class="ttl"><h2>ملف المتدرب</h2><span class="badge">شخصي</span></div>
+      <label class="fl" for="profileName" style="margin-top:8px">اسمك</label>
+      <input id="profileName" maxlength="40" placeholder="اكتب اسمك هنا">
+      <div class="hint" style="margin-top:6px">برنامجك وسجلاتك محفوظة محليًا على هذا الجهاز.</div>
+    </div>
+    <div class="card">
       <div class="ttl"><h2 id="progName">البرنامج</h2>
-        <button class="btn sm" id="renameBtn">تسمية</button></div>
+        <div class="wrap"><button class="btn sm redline" id="newProgramBtn">＋ برنامج جديد</button><button class="btn sm" id="renameBtn">تسمية</button></div></div>
       <div class="sub" id="progMeta"></div>
     </div>
 
@@ -612,7 +633,7 @@ const RESTS = [60,90,120,150,180,240];
    3. STATE
    ============================================================ */
 const LS = "wtrack_v1";
-let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}};
+let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}, profile:{name:""}};
 let DB = null, dirty = new Set(), flushT = null;
 
 const now = () => Date.now();
@@ -641,7 +662,7 @@ function loadLS(){
       if(o && typeof o==="object"){
         S.log=o.log||{}; S.measure=o.measure||{};
         S.settings=Object.assign({start:null,rest:150},o.settings||{});
-        S.program=o.program||null; S.customEx=o.customEx||{};
+        S.program=o.program||null; S.customEx=o.customEx||{}; S.profile=Object.assign({name:""},o.profile||{});
       } }
   }catch(e){}
 }
@@ -704,7 +725,7 @@ async function flush(){
   for(const p of list){
     try{
       if(p === "meta/settings"){ await DB.doc(p).set({settings:S.settings, updatedAt:now()}); continue; }
-      if(p === "meta/program"){ await DB.doc(p).set({program:S.program, customEx:S.customEx, updatedAt:now()}); continue; }
+      if(p === "meta/program"){ await DB.doc(p).set({program:S.program, customEx:S.customEx, profile:S.profile, updatedAt:now()}); continue; }
       const parts = p.split("/"), rec = (parts[0]==="log"?S.log:S.measure)[parts[1]];
       if(rec) await DB.doc(p).set(rec); else await DB.doc(p).delete().catch(()=>{});
     }catch(e){ dirty.add(p); }
@@ -955,6 +976,7 @@ let openDay = null, editKey = null;
 function renderPlan(){
   const p = PG(); if(!p) return;
   document.getElementById("progName").textContent = p.name || "البرنامج";
+  const profileInput=document.getElementById("profileName"); if(profileInput) profileInput.value=(S.profile&&S.profile.name)||"";
   document.getElementById("progMeta").textContent =
     `${Object.keys(p.workouts).length} تمارين · ${daysPerWeek()} أيام في الأسبوع`;
   document.getElementById("progNotes").value = p.notes||"";
@@ -1517,7 +1539,12 @@ function renderSessions(){
    11. ONBOARDING + OFFLINE COPY
    ============================================================ */
 function renderOnboard(){
-  document.getElementById("tplHost").innerHTML = Object.keys(TPL).map(k=>{
+  document.getElementById("blankCreateBtn").onclick=()=>{
+    const t=clone(TPL.empty); S.program={name:t.name,workouts:t.workouts,schedule:t.schedule,weekStart:t.weekStart,notes:t.notes};
+    S.settings.start=startForNew(); saveLS(); touchProgram(); queue("meta/settings"); curKey=null; openDay=null; editKey=null; boot2();
+    toast("تم إنشاء برنامج فارغ — أضف تقسيماتك وتمارينك");
+  };
+  document.getElementById("tplHost").innerHTML = Object.keys(TPL).filter(k=>k!=="empty").map(k=>{
     const t = TPL[k];
     const days = [0,1,2,3,4,5,6].map(d=>(t.schedule[d]||[]).length?DAY_AR[d]:null).filter(Boolean);
     return `<button class="tpl" data-tpl="${k}"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span>
@@ -1576,6 +1603,8 @@ function toast(msg){
 function renderAll(){
   if(!PG()){ showOnboard(true); return; }
   showOnboard(false);
+  const greeting=document.getElementById("athleteGreeting");
+  if(greeting) greeting.textContent=(S.profile&&S.profile.name) ? "أهلًا "+S.profile.name+" — خطتك تبدأ اليوم" : "مساحة تدريبك الشخصية";
   buildDayPicker(); buildTimerBtns(); renderToday(); renderPlan(); renderMeasure();
   renderLoad(); renderTiles(); renderCharts(); renderSessions();
 }
@@ -1605,6 +1634,9 @@ document.getElementById("mPick").addEventListener("change", renderCharts);
 document.getElementById("exPick").addEventListener("change", renderCharts);
 document.getElementById("wkPick").addEventListener("change", renderLoad);
 document.getElementById("offBtn").addEventListener("click", offlineCopy);
+document.getElementById("quickCreateBtn").addEventListener("click", ()=>{showOnboard(true);window.scrollTo({top:0});});
+document.getElementById("newProgramBtn").addEventListener("click", ()=>{showOnboard(true);window.scrollTo({top:0});});
+document.getElementById("profileName").addEventListener("change", e=>{S.profile=S.profile||{};S.profile.name=e.target.value.trim().slice(0,40);saveLS();const g=document.getElementById("athleteGreeting");if(g)g.textContent=S.profile.name?"أهلًا "+S.profile.name+" — خطتك تبدأ اليوم":"مساحة تدريبك الشخصية";toast("تم حفظ اسم المتدرب");});
 
 document.getElementById("renameBtn").addEventListener("click", ()=>{
   const nm = prompt("اسم البرنامج", PG().name||""); if(nm==null) return;
@@ -1677,6 +1709,7 @@ document.getElementById("impGo").addEventListener("click", ()=>{
     if(o.settings) S.settings = Object.assign(S.settings, o.settings);
     if(o.customEx) S.customEx = Object.assign({}, o.customEx, S.customEx);
     if(o.program) S.program = o.program;
+    if(o.profile) S.profile = Object.assign(S.profile||{},o.profile);
     saveLS();
     Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
     Object.keys(S.measure).forEach(k=>dirty.add("measure/"+k));
@@ -1692,14 +1725,14 @@ let rT=null;
 window.addEventListener("resize", ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(PG()){ renderCharts(); renderLoad(); } },180); });
 
 (function boot(){
-  try{ const t=localStorage.getItem("wt_theme"); if(t) document.documentElement.setAttribute("data-theme",t); }catch(e){}
+  try{ const t=localStorage.getItem("wt_theme"); document.documentElement.setAttribute("data-theme",t||"dark"); }catch(e){document.documentElement.setAttribute("data-theme","dark");}
   loadLS();
   try{
     const sd = window.__WTSEED__;
     if(sd && !S.program && !Object.keys(S.log).length){
       S.log = sd.log||{}; S.measure = sd.measure||{};
       S.settings = Object.assign({start:null,rest:150}, sd.settings||{});
-      S.program = sd.program||null; S.customEx = sd.customEx||{};
+      S.program = sd.program||null; S.customEx = sd.customEx||{}; S.profile=Object.assign(S.profile||{},sd.profile||{});
       saveLS();
     }
   }catch(e){}

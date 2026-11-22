@@ -1,9 +1,10 @@
 /* Service worker: makes the app open and work with no connection. */
-const CACHE = "wtrack-v1";
+const CACHE = "wtrack-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./icons/iron-pulse-logo.webp",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",

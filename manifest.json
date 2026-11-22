@@ -1,16 +1,17 @@
 {
-  "name": "متتبع التدريب",
-  "short_name": "تدريب",
-  "description": "ابنِ برنامجك التدريبي، سجّل الأوزان والقياسات، وتابع الحجم والشدة.",
+  "name": "IRON PULSE — Workout Tracker",
+  "short_name": "IRON PULSE",
+  "description": "أنشئ برنامجك التدريبي الخاص مع IRON PULSE وتابع تقدمك.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d0d0d",
-  "theme_color": "#0d0d0d",
+  "background_color": "#0c0c0e",
+  "theme_color": "#c8202a",
   "icons": [
+    { "src": "icons/iron-pulse-logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" },
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
