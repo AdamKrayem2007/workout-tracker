@@ -1,7 +1,7 @@
 {
-  "name": "IRON PULSE — Workout Tracker",
-  "short_name": "IRON PULSE",
-  "description": "أنشئ برنامجك التدريبي الخاص مع IRON PULSE وتابع تقدمك.",
+  "name": "PULSEFIT — Fitness & Nutrition",
+  "short_name": "PULSEFIT",
+  "description": "PULSEFIT من تطوير شركة IRON PULSE — أنشئ برنامجك التدريبي والغذائي وتابع تقدمك.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,9 +11,29 @@
   "background_color": "#0c0c0e",
   "theme_color": "#c8202a",
   "icons": [
-    { "src": "icons/iron-pulse-logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" },
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/iron-pulse-logo.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
