@@ -357,6 +357,22 @@ body.ob header,body.ob nav{display:none}
       <div class="ttl"><h2>البرنامج الغذائي</h2><span class="badge">IRON PULSE</span></div>
       <div class="grid2" style="margin:10px 0"><div><label class="fl" for="nutritionTarget">احتياج السعرات اليومي (kcal)</label><input type="number" min="0" step="1" id="nutritionTarget" inputmode="numeric" placeholder="مثال: 2500"></div></div>
       <div id="nutritionRemaining" class="card" style="padding:12px;margin:0 0 12px;background:var(--panel-2, var(--card))"></div>
+      <div class="card" style="padding:12px;margin:0 0 12px">
+        <div class="ttl"><h3>متتبع شرب الماء</h3><span class="badge">يومي</span></div>
+        <div class="grid2" style="margin:10px 0">
+          <div><label class="fl" for="waterTarget">هدف الماء اليومي (مل)</label><input id="waterTarget" type="number" min="1" step="50" inputmode="numeric" value="2500"></div>
+          <div><label class="fl" for="waterCustom">كمية مخصصة (مل)</label><input id="waterCustom" type="number" min="1" step="50" inputmode="numeric" placeholder="مثال: 350"></div>
+        </div>
+        <div id="waterSummary" aria-live="polite"></div>
+        <div class="wrap" style="margin-top:10px">
+          <button class="btn sm" data-water-add="150">＋ 150 مل</button>
+          <button class="btn sm" data-water-add="250">＋ 250 مل</button>
+          <button class="btn sm" data-water-add="500">＋ 500 مل</button>
+          <button class="btn sm pri" id="waterCustomAdd">إضافة الكمية</button>
+        </div>
+        <div id="waterEntries" style="margin-top:10px"></div>
+        <div class="hint" style="margin-top:8px">سجّل الماء الذي شربته فعليًا. يمكنك تعديل هدفك وحذف أي إضافة بالخطأ.</div>
+      </div>
       <div class="sub" style="margin:5px 0 12px">أنشئ خطة غذائية يومية مخصصة. يمكنك تعديل الوجبات أو إضافة وحذف أي وجبة.</div>
       <div class="tiles" style="margin:0" id="nutritionTotals"></div>
     </div>
@@ -391,6 +407,11 @@ body.ob header,body.ob nav{display:none}
         <button class="btn sm" id="bfCalc" style="margin-top:10px">احسب نسبة الدهون</button>
         <div id="bfResult" class="hint" style="margin-top:10px" aria-live="polite">أدخل القياسات المطلوبة لحساب تقديري وفق معادلة US Navy.</div>
         <div class="hint">النتيجة تقديرية وتتأثر بدقة أخذ القياسات؛ استخدم نفس المواضع والظروف عند المقارنة.</div>
+        <div style="margin-top:14px">
+          <div class="ttl"><h3>دليل مواضع القياس</h3></div>
+          <img src="assets/body-measurements-guide.webp" alt="رسم توضيحي لمواضع قياس الرقبة والخصر والأرداف والطول" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);margin-top:8px">
+          <div class="hint" style="margin-top:6px">استخدم شريط القياس أفقيًا وبشكل مريح دون ضغط على الجلد.</div>
+        </div>
       </div>
       <button class="btn pri block" id="mSave" style="margin-top:12px">حفظ القياس</button>
     </div>
@@ -667,7 +688,7 @@ const RESTS = [60,90,120,150,180,240];
    3. STATE
    ============================================================ */
 const LS = "wtrack_v1";
-let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}, profile:{name:""}, nutritionPlan:null};
+let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}, profile:{name:""}, nutritionPlan:null, waterLog:{}};
 let DB = null, dirty = new Set(), flushT = null;
 
 const now = () => Date.now();
@@ -696,7 +717,7 @@ function loadLS(){
       if(o && typeof o==="object"){
         S.log=o.log||{}; S.measure=o.measure||{};
         S.settings=Object.assign({start:null,rest:150},o.settings||{});
-        S.program=o.program||null; S.customEx=o.customEx||{}; S.profile=Object.assign({name:""},o.profile||{}); S.nutritionPlan=o.nutritionPlan||null;
+        S.program=o.program||null; S.customEx=o.customEx||{}; S.profile=Object.assign({name:""},o.profile||{}); S.nutritionPlan=o.nutritionPlan||null; S.waterLog=o.waterLog||{};
       } }
   }catch(e){}
 }
@@ -749,6 +770,7 @@ async function initDB(){
     let ch = mergeIn(S.log, snapRows(l)) || mergeIn(S.measure, snapRows(m));
     const sv = snapRows(s?[s]:[])[0];
     if(sv && sv.settings && !S.settings.start){ S.settings = Object.assign(S.settings, sv.settings); ch=true; }
+    if(sv && sv.waterLog && !Object.keys(S.waterLog||{}).length){ S.waterLog=sv.waterLog; ch=true; }
     const pv = snapRows(pr?[pr]:[])[0];
     if(pv){ if(pv.program && !S.program){ S.program = pv.program; S.customEx = pv.customEx||{}; ch=true; } if(pv.nutritionPlan && (!S.nutritionPlan || S.nutritionPlan._isDefault)){ S.nutritionPlan=pv.nutritionPlan; ch=true; } if(pv.profile && !S.profile.name){ S.profile=Object.assign(S.profile||{},pv.profile); ch=true; } }
     if(ch){ saveLS(); boot2(); }
@@ -765,7 +787,7 @@ async function flush(){
   const list = Array.from(dirty); dirty.clear();
   for(const p of list){
     try{
-      if(p === "meta/settings"){ await DB.doc(p).set({settings:S.settings, updatedAt:now()}); continue; }
+      if(p === "meta/settings"){ await DB.doc(p).set({settings:S.settings, waterLog:S.waterLog, updatedAt:now()}); continue; }
       if(p === "meta/program"){ await DB.doc(p).set({program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, updatedAt:now()}); continue; }
       const parts = p.split("/"), rec = (parts[0]==="log"?S.log:S.measure)[parts[1]];
       if(rec) await DB.doc(p).set(rec); else await DB.doc(p).delete().catch(()=>{});
@@ -1185,6 +1207,34 @@ function mealsEatenTotals(){
   return meals.filter(m=>m.eaten).reduce((a,m)=>{["calories","protein","carbs","fat"].forEach(k=>a[k]+=Math.max(0,num(m[k])||0));return a;},{calories:0,protein:0,carbs:0,fat:0});
 }
 function saveNutritionTarget(){ensureNutritionPlan();S.nutritionPlan.targetCalories=Math.max(0,num(document.getElementById("nutritionTarget").value)||0);S.nutritionPlan.updatedAt=now();saveLS();queue("meta/program");renderNutrition();}
+function waterDay(){
+  S.waterLog=S.waterLog||{};
+  const d=today();
+  if(!S.waterLog[d]||typeof S.waterLog[d]!=="object") S.waterLog[d]={targetMl:2500,entries:[]};
+  const day=S.waterLog[d];
+  if(!Array.isArray(day.entries)) day.entries=[];
+  if(!num(day.targetMl)||day.targetMl<1) day.targetMl=2500;
+  return day;
+}
+function saveWater(){
+  saveLS(); queue("meta/settings"); renderWater();
+}
+function addWater(ml){
+  const amount=Math.round(num(ml)||0);
+  if(amount<1||amount>5000){toast("أدخل كمية بين 1 و5000 مل");return;}
+  const day=waterDay();
+  day.entries.push({id:uid(),ml:amount,time:new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})});
+  saveWater(); toast("تم تسجيل "+amount+" مل ماء");
+}
+function renderWater(){
+  const day=waterDay(), total=day.entries.reduce((a,x)=>a+Math.max(0,num(x.ml)||0),0), target=day.targetMl, left=Math.max(0,target-total), pct=Math.min(100,total/target*100);
+  const targetInput=document.getElementById("waterTarget");
+  if(targetInput && document.activeElement!==targetInput) targetInput.value=target;
+  const summary=document.getElementById("waterSummary");
+  if(summary) summary.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><strong style="font-size:23px">${Math.round(total).toLocaleString("en-US")} <small style="font-size:12px">مل</small></strong><span class="hint">المتبقي ${Math.round(left).toLocaleString("en-US")} مل</span></div><div style="height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px"><div style="height:100%;width:${pct}%;background:var(--accent);border-radius:99px;transition:width .2s"></div></div><div class="hint" style="margin-top:5px">${Math.round(pct)}% من هدفك اليومي (${Math.round(target).toLocaleString("en-US")} مل)${total>=target?" — أحسنت، وصلت لهدفك!":""}</div>`;
+  const entries=document.getElementById("waterEntries");
+  if(entries) entries.innerHTML=day.entries.length?day.entries.slice().reverse().map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:7px 0"><span>${x.ml} مل <span class="hint">${esc(x.time||"")}</span></span><button class="ebtn danger" data-water-del="${esc(x.id)}" aria-label="حذف التسجيل">×</button></div>`).join(""):'<div class="hint">لم تسجل شرب الماء اليوم بعد.</div>';
+}
 function calcNavyBodyFat(){
   const sex=document.getElementById("bfSex").value, height=num(document.getElementById("bfHeight").value), waist=num(document.getElementById("bfWaist").value), neck=num(document.getElementById("bfNeck").value), hip=num(document.getElementById("bfHip").value), out=document.getElementById("bfResult");
   if(!height||!waist||!neck||(sex==="female"&&!hip)){out.textContent="أكمل الطول والخصر والرقبة، وأضف الأرداف للإناث.";out.dataset.value="";return;}
@@ -1740,7 +1790,7 @@ function renderAll(){
   showOnboard(false);
   const greeting=document.getElementById("athleteGreeting");
   if(greeting) greeting.textContent=(S.profile&&S.profile.name) ? "أهلًا "+S.profile.name+" — خطتك تبدأ اليوم" : "مساحة تدريبك الشخصية";
-  ensureNutritionPlan(); buildDayPicker(); buildTimerBtns(); renderToday(); renderPlan(); renderNutrition(); renderMeasure();
+  ensureNutritionPlan(); buildDayPicker(); buildTimerBtns(); renderToday(); renderPlan(); renderNutrition(); renderWater(); renderMeasure();
   renderLoad(); renderTiles(); renderCharts(); renderSessions();
 }
 function boot2(){ renderAll(); }
@@ -1769,6 +1819,10 @@ document.getElementById("mSave").addEventListener("click", saveMeasure);
 document.getElementById("addMealBtn").addEventListener("click", addNutritionMeal);
 document.getElementById("nutritionNotes").addEventListener("change", saveNutritionNotes);
 document.getElementById("nutritionTarget").addEventListener("change", saveNutritionTarget);
+document.getElementById("waterTarget").addEventListener("change", e=>{const v=Math.round(num(e.target.value)||0);if(v<1||v>10000){toast("اجعل الهدف بين 1 و10000 مل");renderWater();return;}waterDay().targetMl=v;saveWater();});
+document.getElementById("waterCustomAdd").addEventListener("click",()=>{const el=document.getElementById("waterCustom"),v=num(el.value);if(v==null){toast("أدخل كمية الماء أولًا");return;}addWater(v);el.value="";});
+document.getElementById("waterEntries").addEventListener("click",e=>{const b=e.target.closest("[data-water-del]");if(!b)return;const d=waterDay();d.entries=d.entries.filter(x=>x.id!==b.dataset.waterDel);saveWater();toast("تم حذف التسجيل");});
+document.querySelectorAll("[data-water-add]").forEach(b=>b.addEventListener("click",()=>addWater(b.dataset.waterAdd)));
 document.getElementById("bfCalc").addEventListener("click", calcNavyBodyFat);
 document.getElementById("bfSex").addEventListener("change", e=>{document.getElementById("bfHipWrap").style.display=e.target.value==="female"?"block":"none";});
 document.getElementById("mPick").addEventListener("change", renderCharts);
@@ -1822,6 +1876,8 @@ document.body.addEventListener("click", e=>{
   const tvb = e.target.closest("[data-tv]");
   if(tvb){ const tv = document.querySelector("#"+tvb.dataset.tv+" .tv");
     if(tv){ tv.classList.toggle("on"); tvb.textContent = tv.classList.contains("on")?"رسم":"جدول"; } return; }
+  const w = e.target.closest("[data-water-del]");
+  if(w){ const d=waterDay(); d.entries=d.entries.filter(x=>x.id!==w.dataset.waterDel); saveWater(); toast("تم حذف التسجيل"); return; }
   const d = e.target.closest("[data-del]");
   if(d){
     const parts = d.dataset.del.split(":"), kind = parts[0], id = parts[1];
@@ -1833,7 +1889,7 @@ document.body.addEventListener("click", e=>{
 });
 document.getElementById("copyBtn").addEventListener("click", async ()=>{
   const txt = JSON.stringify({v:1, exported:new Date().toISOString(), log:S.log, measure:S.measure,
-    settings:S.settings, program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan});
+    settings:S.settings, program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, waterLog:S.waterLog});
   try{ await navigator.clipboard.writeText(txt); toast("تم نسخ البيانات ✓"); }
   catch(e){ const b=document.getElementById("impBox"); b.style.display="block"; b.value=txt; b.select();
     toast("انسخ النص الظاهر يدويًا"); }
@@ -1851,6 +1907,7 @@ document.getElementById("impGo").addEventListener("click", ()=>{
     if(o.customEx) S.customEx = Object.assign({}, o.customEx, S.customEx);
     if(o.program) S.program = o.program;
     if(o.nutritionPlan) S.nutritionPlan = o.nutritionPlan;
+    if(o.waterLog) S.waterLog = Object.assign(S.waterLog||{},o.waterLog);
     if(o.profile) S.profile = Object.assign(S.profile||{},o.profile);
     saveLS();
     Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
