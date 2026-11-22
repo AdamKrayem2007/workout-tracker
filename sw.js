@@ -1,5 +1,5 @@
 /* Service worker: makes the app open and work with no connection. */
-const CACHE = "wtrack-v9";
+const CACHE = "wtrack-v10";
 const ASSETS = [
   "./",
   "./index.html",

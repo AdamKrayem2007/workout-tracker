@@ -384,6 +384,21 @@ body.ob header,body.ob nav{display:none}
         <div class="hint" style="margin-top:8px">سجّل الماء الذي شربته فعليًا. يمكنك تعديل هدفك وحذف أي إضافة بالخطأ.</div>
       </div>
       <div class="sub" style="margin:5px 0 12px">أنشئ خطة غذائية يومية مخصصة. يمكنك تعديل الوجبات أو إضافة وحذف أي وجبة.</div>
+      <div class="card" id="supplementsCard" style="padding:12px;margin:0 0 14px;background:var(--panel-2, var(--card))">
+        <div class="ttl"><h3>المكملات والفيتامينات والمعادن</h3><span class="badge">متابعة يومية</span></div>
+        <p class="hint" style="margin:6px 0 10px">نظّم العناصر التي تستخدمها وسجّل الكمية وموعد الاستخدام، وتابع ما تم تناوله كل يوم.</p>
+        <div class="grid2">
+          <div><label class="fl" for="supplementCategory">التصنيف</label><select id="supplementCategory"><option value="supplement">مكمل غذائي</option><option value="vitamin">فيتامين</option><option value="mineral">معدن</option></select></div>
+          <div><label class="fl" for="supplementName">الاسم</label><input id="supplementName" type="text" maxlength="70" placeholder="مثال: Vitamin D3"></div>
+          <div><label class="fl" for="supplementDose">الجرعة / الكمية المسجلة</label><input id="supplementDose" type="text" maxlength="60" placeholder="كما هو موضح على العبوة أو بتوجيه المختص"></div>
+          <div><label class="fl" for="supplementTiming">موعد الاستخدام</label><input id="supplementTiming" type="text" maxlength="70" placeholder="مثال: مع وجبة الإفطار"></div>
+        </div>
+        <label class="fl" for="supplementNotes" style="margin-top:8px">ملاحظات</label>
+        <textarea id="supplementNotes" rows="2" maxlength="300" placeholder="ملاحظات اختيارية"></textarea>
+        <button class="btn pri block" id="supplementAdd" style="margin-top:9px">＋ إضافة إلى قائمتي</button>
+        <div id="supplementHost" style="margin-top:10px"></div>
+        <div class="hint" style="margin-top:9px">للتنظيم والتسجيل فقط؛ لا يقدم التطبيق وصفات أو جرعات طبية. اتبع ملصق المنتج أو تعليمات الطبيب أو اختصاصي التغذية.</div>
+      </div>
       <div class="tiles" style="margin:0" id="nutritionTotals"></div>
     </div>
     <div id="mealHost"></div>
@@ -723,7 +738,7 @@ const RESTS = [60,90,120,150,180,240];
    3. STATE
    ============================================================ */
 const LS = "wtrack_v1";
-let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}, profile:{name:""}, nutritionPlan:null, waterLog:{}};
+let S = {log:{}, measure:{}, settings:{start:null, rest:150}, program:null, customEx:{}, profile:{name:""}, nutritionPlan:null, waterLog:{}, supplements:[]};
 let DB = null, dirty = new Set(), flushT = null;
 
 const now = () => Date.now();
@@ -752,7 +767,7 @@ function loadLS(){
       if(o && typeof o==="object"){
         S.log=o.log||{}; S.measure=o.measure||{};
         S.settings=Object.assign({start:null,rest:150},o.settings||{});
-        S.program=o.program||null; S.customEx=o.customEx||{}; S.profile=Object.assign({name:""},o.profile||{}); S.nutritionPlan=o.nutritionPlan||null; S.waterLog=o.waterLog||{};
+        S.program=o.program||null; S.customEx=o.customEx||{}; S.profile=Object.assign({name:""},o.profile||{}); S.nutritionPlan=o.nutritionPlan||null; S.waterLog=o.waterLog||{}; S.supplements=Array.isArray(o.supplements)?o.supplements:[];
       } }
   }catch(e){}
 }
@@ -807,13 +822,13 @@ async function initDB(){
     if(sv && sv.settings && !S.settings.start){ S.settings = Object.assign(S.settings, sv.settings); ch=true; }
     if(sv && sv.waterLog && !Object.keys(S.waterLog||{}).length){ S.waterLog=sv.waterLog; ch=true; }
     const pv = snapRows(pr?[pr]:[])[0];
-    if(pv){ if(pv.program && !S.program){ S.program = pv.program; S.customEx = pv.customEx||{}; ch=true; } if(pv.nutritionPlan && (!S.nutritionPlan || S.nutritionPlan._isDefault)){ S.nutritionPlan=pv.nutritionPlan; ch=true; } if(pv.profile && !S.profile.name){ S.profile=Object.assign(S.profile||{},pv.profile); ch=true; } }
+    if(pv){ if(pv.program && !S.program){ S.program = pv.program; S.customEx = pv.customEx||{}; ch=true; } if(pv.nutritionPlan && (!S.nutritionPlan || S.nutritionPlan._isDefault)){ S.nutritionPlan=pv.nutritionPlan; ch=true; } if(pv.profile && !S.profile.name){ S.profile=Object.assign(S.profile||{},pv.profile); ch=true; } if(Array.isArray(pv.supplements) && !S.supplements.length && pv.supplements.length){ S.supplements=pv.supplements; ch=true; } }
     if(ch){ saveLS(); boot2(); }
     setSync("ok");
   }catch(e){ setSync("local"); return; }
   Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
   Object.keys(S.measure).forEach(k=>dirty.add("measure/"+k));
-  dirty.add("meta/settings"); if(S.program || S.nutritionPlan) dirty.add("meta/program");
+  dirty.add("meta/settings"); if(S.program || S.nutritionPlan || S.supplements.length) dirty.add("meta/program");
   flush();
 }
 function queue(path){ dirty.add(path); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
@@ -823,7 +838,7 @@ async function flush(){
   for(const p of list){
     try{
       if(p === "meta/settings"){ await DB.doc(p).set({settings:S.settings, waterLog:S.waterLog, updatedAt:now()}); continue; }
-      if(p === "meta/program"){ await DB.doc(p).set({program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, updatedAt:now()}); continue; }
+      if(p === "meta/program"){ await DB.doc(p).set({program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, supplements:S.supplements, updatedAt:now()}); continue; }
       const parts = p.split("/"), rec = (parts[0]==="log"?S.log:S.measure)[parts[1]];
       if(rec) await DB.doc(p).set(rec); else await DB.doc(p).delete().catch(()=>{});
     }catch(e){ dirty.add(p); }
@@ -1306,6 +1321,7 @@ function renderNutrition(){
   const eatenTotals=mealsEatenTotals();
   document.getElementById("nutritionTotals").innerHTML=labels.map(([k,l,u])=>`<div class="tile"><div class="lb">${l} — المتناول</div><div class="v">${Math.round(eatenTotals[k])}</div><div class="d">${u}</div></div>`).join("");
   renderNutritionTargets();
+  renderSupplements();
   const host=document.getElementById("mealHost");
   host.innerHTML=p.meals.map((m,i)=>`
     <div class="card meal-card" data-meal="${esc(m.id)}">
@@ -1357,6 +1373,57 @@ function addNutritionMeal(){
 function saveNutritionNotes(){
   ensureNutritionPlan(); S.nutritionPlan.notes=document.getElementById("nutritionNotes").value; S.nutritionPlan._isDefault=false; S.nutritionPlan.updatedAt=now(); saveLS(); queue("meta/program");
 }
+
+function renderSupplements(){
+  const host=document.getElementById("supplementHost"); if(!host)return;
+  const items=Array.isArray(S.supplements)?S.supplements:[];
+  const labels={supplement:"مكمل غذائي",vitamin:"فيتامين",mineral:"معدن"};
+  if(!items.length){host.innerHTML='<div class="empty">قائمتك فارغة حاليًا. أضف المكملات أو الفيتامينات أو المعادن التي تستخدمها.</div>';return;}
+  host.innerHTML=items.map(x=>{
+    x.takenDates=x.takenDates&&typeof x.takenDates==="object"?x.takenDates:{};
+    const taken=!!x.takenDates[today()];
+    return '<div class="card" data-supplement="'+esc(x.id)+'" style="padding:11px;margin:8px 0;background:var(--card)">'+
+      '<div class="ttl"><div><b>'+esc(x.name)+'</b><div class="hint" style="margin-top:3px">'+esc(labels[x.category]||labels.supplement)+'</div></div>'+
+      '<div class="wrap"><button class="ebtn" type="button" data-supplement-edit="'+esc(x.id)+'" aria-label="تعديل">✎</button><button class="ebtn danger" type="button" data-supplement-del="'+esc(x.id)+'" aria-label="حذف">×</button></div></div>'+
+      '<div class="grid2" style="margin-top:8px"><div><div class="hint">الجرعة / الكمية</div><div>'+esc(x.dose||"—")+'</div></div><div><div class="hint">موعد الاستخدام</div><div>'+esc(x.timing||"—")+'</div></div></div>'+
+      (x.notes?'<div class="hint" style="margin-top:7px">'+esc(x.notes)+'</div>':'')+
+      '<label class="fl" style="display:flex;align-items:center;gap:8px;margin-top:9px"><input type="checkbox" data-supplement-taken '+(taken?'checked':'')+' style="width:auto"> تم الاستخدام اليوم</label></div>';
+  }).join("");
+  host.querySelectorAll("[data-supplement-taken]").forEach(el=>el.addEventListener("change",()=>{
+    const item=items.find(x=>x.id===el.closest("[data-supplement]").dataset.supplement);if(!item)return;
+    item.takenDates=item.takenDates&&typeof item.takenDates==="object"?item.takenDates:{};
+    if(el.checked)item.takenDates[today()]=true;else delete item.takenDates[today()];
+    saveLS();queue("meta/program");renderSupplements();
+  }));
+  host.querySelectorAll("[data-supplement-del]").forEach(btn=>btn.addEventListener("click",()=>{
+    if(!confirm("حذف هذا العنصر من قائمتك؟"))return;
+    S.supplements=items.filter(x=>x.id!==btn.dataset.supplementDel);saveLS();queue("meta/program");renderSupplements();
+  }));
+  host.querySelectorAll("[data-supplement-edit]").forEach(btn=>btn.addEventListener("click",()=>{
+    const item=items.find(x=>x.id===btn.dataset.supplementEdit);if(!item)return;
+    const name=prompt("اسم العنصر:",item.name);if(name===null)return;
+    const dose=prompt("الجرعة / الكمية المسجلة:",item.dose||"");if(dose===null)return;
+    const timing=prompt("موعد الاستخدام:",item.timing||"");if(timing===null)return;
+    const notes=prompt("ملاحظات:",item.notes||"");if(notes===null)return;
+    if(!name.trim()){toast("الاسم مطلوب");return;}
+    item.name=name.trim().slice(0,70);item.dose=dose.trim().slice(0,60);item.timing=timing.trim().slice(0,70);item.notes=notes.trim().slice(0,300);
+    saveLS();queue("meta/program");renderSupplements();toast("تم تحديث العنصر");
+  }));
+}
+function addSupplement(){
+  const category=document.getElementById("supplementCategory").value;
+  const name=document.getElementById("supplementName").value.trim();
+  const dose=document.getElementById("supplementDose").value.trim();
+  const timing=document.getElementById("supplementTiming").value.trim();
+  const notes=document.getElementById("supplementNotes").value.trim();
+  if(!name){toast("أدخل اسم المكمل أو الفيتامين أو المعدن");document.getElementById("supplementName").focus();return;}
+  S.supplements=Array.isArray(S.supplements)?S.supplements:[];
+  S.supplements.push({id:"supp_"+uid(),category,name:name.slice(0,70),dose:dose.slice(0,60),timing:timing.slice(0,70),notes:notes.slice(0,300),takenDates:{},createdAt:now()});
+  ["supplementName","supplementDose","supplementTiming","supplementNotes"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("supplementCategory").value="supplement";
+  saveLS();queue("meta/program");renderSupplements();toast("تمت إضافة العنصر إلى قائمتك");
+}
+
 
 /* ============================================================
    8. MEASUREMENTS
@@ -1812,7 +1879,7 @@ async function offlineCopy(){
   let dl = null;
   try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){ dl=null; }
   const seed = JSON.stringify({log:S.log, measure:S.measure, settings:S.settings,
-    program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan}).replace(/</g,"\\u003c");
+    program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, supplements:S.supplements}).replace(/</g,"\\u003c");
   let html = null;
   try{ const r = await fetch("index.html",{cache:"no-store"}); if(r.ok) html = await r.text(); }catch(e){}
   if(!html || html.indexOf("متتبع التدريب")<0) html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
@@ -1871,6 +1938,7 @@ document.getElementById("logDate").addEventListener("change", e=>{
 document.getElementById("saveBtn").addEventListener("click", saveSession);
 document.getElementById("mSave").addEventListener("click", saveMeasure);
 document.getElementById("addMealBtn").addEventListener("click", addNutritionMeal);
+document.getElementById("supplementAdd").addEventListener("click", addSupplement);
 document.getElementById("nutritionNotes").addEventListener("change", saveNutritionNotes);
 ["nutritionTarget","nutritionProteinTarget","nutritionCarbsTarget","nutritionFatTarget","nutritionFiberTarget"].forEach(id=>document.getElementById(id).addEventListener("change",saveNutritionTarget));
 document.getElementById("waterTarget").addEventListener("change", e=>{const v=Math.round(num(e.target.value)||0);if(v<1||v>10000){toast("اجعل الهدف بين 1 و10000 مل");renderWater();return;}waterDay().targetMl=v;saveWater();});
@@ -1942,7 +2010,7 @@ document.body.addEventListener("click", e=>{
 });
 document.getElementById("copyBtn").addEventListener("click", async ()=>{
   const txt = JSON.stringify({v:1, exported:new Date().toISOString(), log:S.log, measure:S.measure,
-    settings:S.settings, program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, waterLog:S.waterLog});
+    settings:S.settings, program:S.program, customEx:S.customEx, profile:S.profile, nutritionPlan:S.nutritionPlan, waterLog:S.waterLog, supplements:S.supplements});
   try{ await navigator.clipboard.writeText(txt); toast("تم نسخ البيانات ✓"); }
   catch(e){ const b=document.getElementById("impBox"); b.style.display="block"; b.value=txt; b.select();
     toast("انسخ النص الظاهر يدويًا"); }
@@ -1961,6 +2029,7 @@ document.getElementById("impGo").addEventListener("click", ()=>{
     if(o.program) S.program = o.program;
     if(o.nutritionPlan) S.nutritionPlan = o.nutritionPlan;
     if(o.waterLog) S.waterLog = Object.assign(S.waterLog||{},o.waterLog);
+    if(Array.isArray(o.supplements)) S.supplements=o.supplements;
     if(o.profile) S.profile = Object.assign(S.profile||{},o.profile);
     saveLS();
     Object.keys(S.log).forEach(k=>dirty.add("log/"+k));
@@ -1984,7 +2053,7 @@ window.addEventListener("resize", ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if
     if(sd && !S.program && !Object.keys(S.log).length){
       S.log = sd.log||{}; S.measure = sd.measure||{};
       S.settings = Object.assign({start:null,rest:150}, sd.settings||{});
-      S.program = sd.program||null; S.customEx = sd.customEx||{}; S.profile=Object.assign(S.profile||{},sd.profile||{}); S.nutritionPlan=sd.nutritionPlan||S.nutritionPlan;
+      S.program = sd.program||null; S.customEx = sd.customEx||{}; S.profile=Object.assign(S.profile||{},sd.profile||{}); S.nutritionPlan=sd.nutritionPlan||S.nutritionPlan; S.supplements=Array.isArray(sd.supplements)?sd.supplements:S.supplements;
       saveLS();
     }
   }catch(e){}
